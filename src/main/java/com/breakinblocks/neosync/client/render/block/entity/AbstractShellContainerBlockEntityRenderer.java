@@ -151,14 +151,14 @@ public abstract class AbstractShellContainerBlockEntityRenderer<T extends Abstra
     }
 
     protected static void holdPose(ShellEntity shell, float pitch) {
-        float yaw = shell.getYRot();
         shell.setXRot(pitch);
         shell.xRotO = pitch;
-        shell.yRotO = yaw;
-        shell.setYHeadRot(yaw);
-        shell.yHeadRotO = yaw;
-        shell.setYBodyRot(yaw);
-        shell.yBodyRotO = yaw;
+        shell.setYRot(0F);
+        shell.yRotO = 0F;
+        shell.setYHeadRot(0F);
+        shell.yHeadRotO = 0F;
+        shell.setYBodyRot(0F);
+        shell.yBodyRotO = 0F;
     }
 
     protected static float maxHeadPitch(ShellEntity shell) {
