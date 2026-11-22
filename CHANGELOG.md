@@ -5,6 +5,7 @@
 ### Fixed
 
 - A shell added and then changed in the same tick, such as an anchor placed by command and set to manual sync, now shows in the shell selector right away. The client was only sent the change for a shell it had never been told about, so the shell stayed missing until the player relogged.
+- Finished shells always face out of their Shell Storage or Shell Constructor. Other mods that animate players could turn a shell sideways or backwards inside its pod until you relogged.
 
 ## 1.7.7
 

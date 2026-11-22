@@ -82,13 +82,31 @@ public class ShellEntityRenderer extends PlayerRenderer {
                 float pitch = maxPitch * (player instanceof ShellEntity shell ? shell.pitchProgress : 0);
                 float prevXRot = player.getXRot();
                 float prevXRotO = player.xRotO;
+                float prevYRot = player.getYRot();
+                float prevYRotO = player.yRotO;
+                float prevBodyRot = player.yBodyRot;
+                float prevBodyRotO = player.yBodyRotO;
+                float prevHeadRot = player.yHeadRot;
+                float prevHeadRotO = player.yHeadRotO;
                 player.setXRot(pitch);
                 player.xRotO = pitch;
+                player.setYRot(0);
+                player.yRotO = 0;
+                player.yBodyRot = 0;
+                player.yBodyRotO = 0;
+                player.yHeadRot = 0;
+                player.yHeadRotO = 0;
                 try {
                     super.render(player, yaw, partialTicks, poseStack, bufferSource, packedLight);
                 } finally {
                     player.setXRot(prevXRot);
                     player.xRotO = prevXRotO;
+                    player.setYRot(prevYRot);
+                    player.yRotO = prevYRotO;
+                    player.yBodyRot = prevBodyRot;
+                    player.yBodyRotO = prevBodyRotO;
+                    player.yHeadRot = prevHeadRot;
+                    player.yHeadRotO = prevHeadRotO;
                 }
             }
         } finally {
