@@ -53,3 +53,6 @@ runs/
 !gradlew.bat
 
 /tools/
+
+# local build logs
+*.log
