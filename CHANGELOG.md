@@ -1,5 +1,18 @@
 # NeoSync Changelog
 
+## 1.7.9
+
+### Added
+
+- Each shell stores its own Clockware augments and restores them when you sync back into it. Fresh shells start with empty augment slots. (#18)
+
+### Fixed
+
+- Shell previews show the shell's equipped armor when Cosmetic Armor Reworked is installed. (#19)
+- Brushing against the side of Shell Storage on a tilted Sable sublevel no longer pulls you in. Sneak to regain control if the storage has already started pulling you. (#20)
+- Soulbound items from More Specials Enchantments return to your inventory when you revive in a shell. (#21)
+- Syncing into an anchor on unexplored terrain now waits for the surrounding 5 by 5 chunks to load while the server continues ticking. A message appears while the destination is being prepared. (#23)
+
 ## 1.7.8
 
 ### Fixed
