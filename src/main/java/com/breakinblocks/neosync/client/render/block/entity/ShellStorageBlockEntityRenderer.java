@@ -1,5 +1,15 @@
 package com.breakinblocks.neosync.client.render.block.entity;
 
+import com.breakinblocks.neosync.NeoSync;
+import com.breakinblocks.neosync.api.shell.ShellState;
+import com.breakinblocks.neosync.client.model.AbstractShellContainerModel;
+import com.breakinblocks.neosync.client.model.ShellStorageModel;
+import com.breakinblocks.neosync.client.texture.TrimTextureGenerator;
+import com.breakinblocks.neosync.common.block.AbstractShellContainerBlock;
+import com.breakinblocks.neosync.common.block.ManualShellStorageBlock;
+import com.breakinblocks.neosync.common.block.SyncBlocks;
+import com.breakinblocks.neosync.common.block.entity.ShellEntity;
+import com.breakinblocks.neosync.common.block.entity.ShellStorageBlockEntity;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -7,19 +17,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import com.breakinblocks.neosync.NeoSync;
-import com.breakinblocks.neosync.api.shell.ShellState;
-import com.breakinblocks.neosync.client.model.AbstractShellContainerModel;
-import com.breakinblocks.neosync.client.model.ShellStorageModel;
-import com.breakinblocks.neosync.common.block.AbstractShellContainerBlock;
-import com.breakinblocks.neosync.common.block.SyncBlocks;
-import com.breakinblocks.neosync.common.block.entity.ShellStorageBlockEntity;
-import com.breakinblocks.neosync.common.block.entity.ShellEntity;
 
 @OnlyIn(Dist.CLIENT)
-public class ShellStorageBlockEntityRenderer extends AbstractShellContainerBlockEntityRenderer<ShellStorageBlockEntity> {
-    private static final ResourceLocation SHELL_STORAGE_TEXTURE_ID = ResourceLocation.fromNamespaceAndPath(NeoSync.MOD_ID, "textures/block/shell_storage.png");
-    private static final BlockState DEFAULT_STATE = SyncBlocks.SHELL_STORAGE.get().defaultBlockState()
+public class ShellStorageBlockEntityRenderer
+        extends AbstractShellContainerBlockEntityRenderer<ShellStorageBlockEntity> {
+    private static final ResourceLocation SHELL_STORAGE_TEXTURE_ID =
+            ResourceLocation.fromNamespaceAndPath(NeoSync.MOD_ID, "textures/block/shell_storage.png");
+    private static final ResourceLocation MANUAL_SHELL_STORAGE_TEXTURE_ID =
+            ResourceLocation.fromNamespaceAndPath(NeoSync.MOD_ID, "textures/block/manual_shell_storage.png");
+    protected static final TrimTextureGenerator STORAGE_TRIM_TEXTURES = new TrimTextureGenerator(
+            SHELL_STORAGE_TEXTURE_ID,
+            ResourceLocation.fromNamespaceAndPath(NeoSync.MOD_ID, "textures/block/zero_point_shell_storage.png"));
+    private static final BlockState DEFAULT_STATE = SyncBlocks.SHELL_STORAGE
+            .get()
+            .defaultBlockState()
             .setValue(AbstractShellContainerBlock.HALF, DoubleBlockHalf.LOWER)
             .setValue(AbstractShellContainerBlock.FACING, Direction.SOUTH)
             .setValue(AbstractShellContainerBlock.OPEN, false);
@@ -32,7 +43,8 @@ public class ShellStorageBlockEntityRenderer extends AbstractShellContainerBlock
     }
 
     @Override
-    protected AbstractShellContainerModel getShellContainerModel(ShellStorageBlockEntity blockEntity, BlockState blockState, float tickDelta) {
+    protected AbstractShellContainerModel getShellContainerModel(
+            ShellStorageBlockEntity blockEntity, BlockState blockState, float tickDelta) {
         this.model.ledColor = blockEntity.getIndicatorColor();
         this.model.connectorProgress = blockEntity.getConnectorProgress(tickDelta);
         return this.model;
@@ -52,7 +64,10 @@ public class ShellStorageBlockEntityRenderer extends AbstractShellContainerBlock
     }
 
     @Override
-    protected ResourceLocation getTextureId() {
-        return SHELL_STORAGE_TEXTURE_ID;
+    protected ResourceLocation getTextureId(ShellStorageBlockEntity blockEntity) {
+        if (blockEntity.getBlockState().getBlock() instanceof ManualShellStorageBlock) {
+            return STORAGE_TRIM_TEXTURES.getTexture(blockEntity.getColor(), MANUAL_SHELL_STORAGE_TEXTURE_ID);
+        }
+        return STORAGE_TRIM_TEXTURES.getTexture(blockEntity.getColor(), SHELL_STORAGE_TEXTURE_ID);
     }
 }

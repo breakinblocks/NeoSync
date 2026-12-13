@@ -1,29 +1,33 @@
 package com.breakinblocks.neosync.common.block.entity;
 
 import com.breakinblocks.neosync.api.event.PlayerSyncEvents;
-import com.breakinblocks.neosync.common.block.ShellStorageBlock;
 import com.breakinblocks.neosync.client.gui.ShellSelectorGUI;
+import com.breakinblocks.neosync.common.block.ShellStorageBlock;
 import com.breakinblocks.neosync.common.config.SyncConfig;
-import net.minecraft.world.level.block.state.BlockState;
+import com.breakinblocks.neosync.common.utils.BlockPosUtil;
+import com.breakinblocks.neosync.compat.sable.SableCompat;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.energy.IEnergyStorage;
-import com.breakinblocks.neosync.common.utils.BlockPosUtil;
 
 public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity implements IEnergyStorage {
     private EntityState entityState;
@@ -32,9 +36,22 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
     private final BooleanAnimator connectorAnimator;
 
     public ShellStorageBlockEntity(BlockPos pos, BlockState state) {
-        super(SyncBlockEntities.SHELL_STORAGE.get(), pos, state);
+        this(SyncBlockEntities.SHELL_STORAGE.get(), pos, state);
+    }
+
+    protected ShellStorageBlockEntity(
+            BlockEntityType<? extends ShellStorageBlockEntity> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
         this.entityState = EntityState.NONE;
         this.connectorAnimator = new BooleanAnimator(false);
+    }
+
+    protected boolean requiresPower() {
+        return true;
+    }
+
+    protected boolean shouldOpenDoors(Level world, BlockPos pos, boolean isPowered) {
+        return isPowered;
     }
 
     public DyeColor getIndicatorColor() {
@@ -47,7 +64,9 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
 
     @OnlyIn(Dist.CLIENT)
     public float getConnectorProgress(float tickDelta) {
-        return this.getBottomPart().map(x -> ((ShellStorageBlockEntity)x).connectorAnimator.getProgress(tickDelta)).orElse(0f);
+        return this.getBottomPart()
+                .map(x -> ((ShellStorageBlockEntity) x).connectorAnimator.getProgress(tickDelta))
+                .orElse(0f);
     }
 
     @Override
@@ -55,13 +74,13 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
         super.onServerTick(world, pos, state);
 
         SyncConfig config = SyncConfig.getInstance();
-        boolean infinitePower = config.shellStorageConsumption() == 0;
-        boolean isReceivingRedstonePower = !infinitePower
-                && config.shellStorageAcceptsRedstone()
-                && ShellStorageBlock.isEnabled(state);
+        boolean infinitePower = !this.requiresPower() || config.shellStorageConsumption() == 0;
+        boolean isReceivingRedstonePower =
+                !infinitePower && config.shellStorageAcceptsRedstone() && ShellStorageBlock.isEnabled(state);
         boolean hasEnergy = infinitePower ? true : this.storedEnergy > 0;
         boolean isPowered = infinitePower || isReceivingRedstonePower || hasEnergy;
-        boolean shouldBeOpen = isPowered && this.getBottomPart().map(x -> x.shell == null).orElse(true);
+        boolean shouldBeOpen = this.shouldOpenDoors(world, pos, isPowered)
+                && this.getBottomPart().map(x -> x.shell == null).orElse(true);
 
         ShellStorageBlock.setPowered(state, world, pos, isPowered);
         ShellStorageBlock.setOpen(state, world, pos, shouldBeOpen);
@@ -70,7 +89,7 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
             if (this.shell != null && !isPowered) {
                 ++this.ticksWithoutPower;
                 if (this.ticksWithoutPower >= config.shellStorageMaxUnpoweredLifespan()) {
-                    this.destroyShell((ServerLevel)world, pos);
+                    this.destroyShell((ServerLevel) world, pos);
                 }
             } else {
                 this.ticksWithoutPower = 0;
@@ -78,7 +97,8 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
         }
 
         if (!infinitePower && !isReceivingRedstonePower && hasEnergy && this.shell != null) {
-            this.storedEnergy = (int) Mth.clamp(this.storedEnergy - config.shellStorageConsumption(), 0, config.shellStorageCapacity());
+            this.storedEnergy = (int)
+                    Mth.clamp(this.storedEnergy - config.shellStorageConsumption(), 0, config.shellStorageCapacity());
         }
     }
 
@@ -88,31 +108,79 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
         this.connectorAnimator.setValue(this.shell != null);
         this.connectorAnimator.step();
         if (this.entityState == EntityState.LEAVING || this.entityState == EntityState.CHILLING) {
-            this.entityState = BlockPosUtil.hasPlayerInside(pos, world) ? this.entityState : EntityState.NONE;
+            Object sublevel = SableCompat.getContainingSublevel(this);
+            Vec3 center =
+                    SableCompat.localToWorld(sublevel, new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
+            this.entityState = BlockPosUtil.hasPlayerInside(center, world) ? this.entityState : EntityState.NONE;
         }
     }
 
     @OnlyIn(Dist.CLIENT)
     public void onEntityCollisionClient(Entity entity, BlockState state) {
         Minecraft client = Minecraft.getInstance();
-        if (!(entity instanceof Player player)) {
+        if (!(entity instanceof Player player) || player != client.player) {
             return;
         }
 
+        if (player.isShiftKeyDown()) {
+            this.entityState = EntityState.NONE;
+            return;
+        }
+
+        Object sublevel = SableCompat.getContainingSublevel(this);
+        Vec3 effectivePos =
+                sublevel != null ? SableCompat.worldToLocal(sublevel, entity.position()) : entity.position();
+
+        if (this.entityState == EntityState.NONE || this.entityState == EntityState.ENTERING) {
+            // Collision also fires when only the bounding box brushes a wall.
+            if (Math.abs(effectivePos.x - (this.worldPosition.getX() + 0.5)) > 0.35
+                    || Math.abs(effectivePos.z - (this.worldPosition.getZ() + 0.5)) > 0.35) {
+                this.entityState = EntityState.NONE;
+                return;
+            }
+        }
+
         if (this.entityState == EntityState.NONE) {
-            boolean isInside = BlockPosUtil.isEntityInside(entity, this.worldPosition);
-            PlayerSyncEvents.ShellSelectionFailureReason failureReason = !isInside && client.player == entity ? PlayerSyncEvents.ALLOW_SHELL_SELECTION.invoker().allowShellSelection(player, this) : null;
+            boolean isInside = BlockPosUtil.isEntityInside(effectivePos, this.worldPosition);
+            PlayerSyncEvents.ShellSelectionFailureReason failureReason = !isInside
+                    ? PlayerSyncEvents.ALLOW_SHELL_SELECTION.invoker().allowShellSelection(player, this)
+                    : null;
             this.entityState = isInside || failureReason != null ? EntityState.CHILLING : EntityState.ENTERING;
             if (failureReason != null) {
                 player.displayClientMessage(failureReason.toText(), true);
             }
         } else if (this.entityState != EntityState.CHILLING && client.screen == null) {
-            BlockPosUtil.moveEntity(entity, this.worldPosition, state.getValue(ShellStorageBlock.FACING), this.entityState == EntityState.ENTERING);
+            moveTowardBlock(
+                    entity,
+                    sublevel,
+                    state.getValue(ShellStorageBlock.FACING),
+                    this.entityState == EntityState.ENTERING);
         }
 
-        if (this.entityState == EntityState.ENTERING && client.player == entity && client.screen == null && BlockPosUtil.isEntityInside(entity, this.worldPosition)) {
-            client.setScreen(new ShellSelectorGUI(() -> this.entityState = EntityState.LEAVING, () -> this.entityState = EntityState.CHILLING));
+        if (this.entityState == EntityState.ENTERING
+                && client.screen == null
+                && BlockPosUtil.isEntityInside(effectivePos, this.worldPosition)) {
+            client.setScreen(new ShellSelectorGUI(
+                    () -> this.entityState = EntityState.LEAVING, () -> this.entityState = EntityState.CHILLING));
         }
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void moveTowardBlock(Entity entity, Object sublevel, Direction facing, boolean inside) {
+        if (sublevel == null) {
+            BlockPosUtil.moveEntity(entity, this.worldPosition, facing, inside);
+            return;
+        }
+        Direction targetDirection = facing.getOpposite();
+        double tx = this.worldPosition.getX() + 0.5;
+        double tz = this.worldPosition.getZ() + 0.5;
+        if (!inside) {
+            tx += targetDirection.getStepX();
+            tz += targetDirection.getStepZ();
+        }
+        Vec3 targetWorld = SableCompat.localToWorld(sublevel, new Vec3(tx, this.worldPosition.getY(), tz));
+        float yaw = targetDirection.toYRot() + SableCompat.getSublevelYaw(sublevel);
+        BlockPosUtil.moveEntityToward(entity, targetWorld, yaw);
     }
 
     @Override
@@ -133,11 +201,12 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
     // IEnergyStorage implementation
     @Override
     public int receiveEnergy(int maxReceive, boolean simulate) {
-        if (SyncConfig.getInstance().shellStorageConsumption() == 0) {
+        if (!this.requiresPower() || SyncConfig.getInstance().shellStorageConsumption() == 0) {
             return 0;
         }
 
-        ShellStorageBlockEntity bottom = (ShellStorageBlockEntity)this.getBottomPart().orElse(null);
+        ShellStorageBlockEntity bottom =
+                (ShellStorageBlockEntity) this.getBottomPart().orElse(null);
         if (bottom == null) {
             return 0;
         }
@@ -160,12 +229,17 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
 
     @Override
     public int getEnergyStored() {
-        return this.getBottomPart().map(x -> ((ShellStorageBlockEntity)x).storedEnergy).orElse(0);
+        return this.getBottomPart()
+                .map(x -> ((ShellStorageBlockEntity) x).storedEnergy)
+                .orElse(0);
     }
 
     @Override
     public int getMaxEnergyStored() {
-        return Math.toIntExact(SyncConfig.getInstance().shellStorageConsumption() == 0 ? 0 : SyncConfig.getInstance().shellStorageCapacity());
+        return Math.toIntExact(
+                !this.requiresPower() || SyncConfig.getInstance().shellStorageConsumption() == 0
+                        ? 0
+                        : SyncConfig.getInstance().shellStorageCapacity());
     }
 
     @Override
@@ -175,7 +249,7 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
 
     @Override
     public boolean canReceive() {
-        return SyncConfig.getInstance().shellStorageConsumption() != 0;
+        return this.requiresPower() && SyncConfig.getInstance().shellStorageConsumption() != 0;
     }
 
     @Override
@@ -198,5 +272,4 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
         CHILLING,
         LEAVING
     }
-
 }

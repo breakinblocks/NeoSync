@@ -1,22 +1,25 @@
 package com.breakinblocks.neosync.common.block.entity;
 
+import com.breakinblocks.neosync.api.shell.ShellState;
+import com.breakinblocks.neosync.compat.clockware.ClockwareShellState;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import com.breakinblocks.neosync.api.shell.ShellState;
-
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
+import net.neoforged.fml.ModList;
 
 @OnlyIn(Dist.CLIENT)
 public class ShellEntity extends RemotePlayer {
@@ -33,13 +36,26 @@ public class ShellEntity extends RemotePlayer {
     }
 
     public ShellEntity(ClientLevel world, ShellState state) {
-        super(world, new GameProfile(state.getOwnerUuid(), state.getOwnerName()));
+        super(world, buildProfile(state));
+        // Keep the owner profile for skins and give equipment lookups the identity of this body.
+        this.setUUID(state.getUuid());
         this.isActive = false;
         this.pitchProgress = 0;
         this.state = state;
         state.getInventory().copyTo(this.getInventory());
+        if (ModList.get().isLoaded("clockware")) {
+            ClockwareShellState augments = state.getComponent().as(ClockwareShellState.class);
+            if (augments != null) {
+                augments.equip(this);
+            }
+        }
         this.playerEntry = getPlayerEntry(state);
-        this.moveTo(state.getPos().getX() + 0.5, state.getPos().getY(), state.getPos().getZ() + 0.5, 0, 0);
+        this.moveTo(
+                state.getPos().getX() + 0.5,
+                state.getPos().getY(),
+                state.getPos().getZ() + 0.5,
+                0,
+                0);
 
         // Initialize cape position
         this.xCloakO = this.xCloak = getX();
@@ -92,6 +108,26 @@ public class ShellEntity extends RemotePlayer {
     @Override
     public PlayerInfo getPlayerInfo() {
         return this.playerEntry;
+    }
+
+    @Override
+    public PlayerSkin getSkin() {
+        GameProfile profile = this.getGameProfile();
+        if (profile.getProperties().containsKey("textures")) {
+            return Minecraft.getInstance().getSkinManager().getInsecureSkin(profile);
+        }
+
+        PlayerInfo info = this.getPlayerInfo();
+        return info != null ? info.getSkin() : super.getSkin();
+    }
+
+    private static GameProfile buildProfile(ShellState state) {
+        GameProfile profile = new GameProfile(state.getOwnerUuid(), state.getOwnerName());
+        String value = state.getTextureValue();
+        if (value != null) {
+            profile.getProperties().put("textures", new Property("textures", value, state.getTextureSignature()));
+        }
+        return profile;
     }
 
     private static PlayerInfo getPlayerEntry(ShellState state) {

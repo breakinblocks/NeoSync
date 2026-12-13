@@ -1,27 +1,31 @@
 package com.breakinblocks.neosync.common.entity;
 
+import com.breakinblocks.neosync.NeoSync;
+import com.breakinblocks.neosync.client.gui.controller.DeathScreenController;
+import com.breakinblocks.neosync.client.gui.hud.HudController;
+import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import com.breakinblocks.neosync.NeoSync;
-
-import java.util.Objects;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 @OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(modid = NeoSync.MOD_ID, value = Dist.CLIENT)
 public class PersistentCameraEntity extends LocalPlayer {
+    private static final long GOAL_IDLE_TIMEOUT_MS = 10_000;
+
     private long lastMovementTime;
     private float initialYaw;
     private float initialPitch;
     private double initialDistance;
     private PersistentCameraEntityGoal goal;
+    private long goalIdleSince = 0;
 
     private PersistentCameraEntity(Minecraft client, ClientLevel world, LocalPlayer player) {
         super(client, world, player.connection, player.getStats(), player.getRecipeBook(), false, false);
@@ -72,21 +76,23 @@ public class PersistentCameraEntity extends LocalPlayer {
         this.setPos(newPos);
         this.setDeltaMovement(currentVelocity);
 
-        float factor = 1F - (float)(goal.pos.distanceTo(newPos) / this.initialDistance);
+        float factor =
+                this.initialDistance <= 0 ? 1F : 1F - (float) (goal.pos.distanceTo(newPos) / this.initialDistance);
         float newYaw = this.initialYaw + (goal.yaw - this.initialYaw) * factor;
         float newPitch = this.initialPitch + (goal.pitch - this.initialPitch) * factor;
-        this.moveTo(newPos.x, newPos.y, newPos.z, newYaw, newPitch);
         this.setYRot(newYaw);
         this.setXRot(newPitch);
         this.setYHeadRot(newYaw);
         this.setYBodyRot(newYaw);
-        this.yRotO = this.yRotO + (newYaw - this.yRotO) * 0.5F;
-        this.xRotO = this.xRotO + (newPitch - this.xRotO) * 0.5F;
+        if (goal.duration <= 0) {
+            this.updateLastTickValues();
+        }
 
         this.lastMovementTime = currentTime;
         if (this.position().equals(goal.pos)) {
             this.updateLastTickValues();
             this.setGoal(null);
+            this.goalIdleSince = currentTime;
             goal.finish(this);
         }
     }
@@ -108,6 +114,9 @@ public class PersistentCameraEntity extends LocalPlayer {
 
     public void setGoal(PersistentCameraEntityGoal goal) {
         this.goal = goal;
+        if (goal != null) {
+            this.goalIdleSince = 0;
+        }
         this.initialYaw = this.getYRot();
         this.initialPitch = this.getXRot();
         this.lastMovementTime = -1;
@@ -152,22 +161,42 @@ public class PersistentCameraEntity extends LocalPlayer {
     public static void unset(Minecraft client) {
         if (client.getCameraEntity() instanceof PersistentCameraEntity camera) {
             camera.setGoal(null);
-            client.setCameraEntity(client.player);
+            client.setCameraEntity(null);
         }
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
         Minecraft client = Minecraft.getInstance();
-        if (!(client.getCameraEntity() instanceof PersistentCameraEntity camera) || camera.goal == null) {
+        if (!(client.getCameraEntity() instanceof PersistentCameraEntity camera)) {
             return;
         }
-
+        if (camera.goal == null) {
+            if (camera.goalIdleSince > 0 && System.currentTimeMillis() - camera.goalIdleSince > GOAL_IDLE_TIMEOUT_MS) {
+                unset(client);
+                HudController.restore();
+                DeathScreenController.restore();
+                if (client.player != null && client.player.isDeadOrDying()) {
+                    client.setScreen(null);
+                }
+            }
+            return;
+        }
         camera.aiStep();
     }
 
     @SubscribeEvent
     public static void onPlayerLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        unset(Minecraft.getInstance());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        unset(Minecraft.getInstance());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerClone(ClientPlayerNetworkEvent.Clone event) {
         unset(Minecraft.getInstance());
     }
 }

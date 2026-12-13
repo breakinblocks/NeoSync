@@ -1,15 +1,17 @@
 package com.breakinblocks.neosync.data;
 
+import com.breakinblocks.neosync.common.item.SyncItems;
+import com.breakinblocks.neosync.compat.guideme.GuideMeCompat;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Items;
-import com.breakinblocks.neosync.common.item.SyncItems;
-
-import java.util.concurrent.CompletableFuture;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
 public final class SyncRecipeProvider extends RecipeProvider {
     public SyncRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
@@ -54,6 +56,24 @@ public final class SyncRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_sync_core", has(SyncItems.SYNC_CORE.get()))
                 .save(output);
 
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, SyncItems.ZERO_POINT_SHELL_CONSTRUCTOR.get())
+                .requires(SyncItems.SHELL_CONSTRUCTOR.get())
+                .requires(Items.NETHER_STAR)
+                .unlockedBy("has_nether_star", has(Items.NETHER_STAR))
+                .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, SyncItems.ZERO_POINT_SHELL_STORAGE.get())
+                .requires(SyncItems.SHELL_STORAGE.get())
+                .requires(Items.NETHER_STAR)
+                .unlockedBy("has_nether_star", has(Items.NETHER_STAR))
+                .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, SyncItems.MANUAL_SHELL_STORAGE.get())
+                .requires(SyncItems.SHELL_STORAGE.get())
+                .requires(Items.LEVER)
+                .unlockedBy("has_shell_storage", has(SyncItems.SHELL_STORAGE.get()))
+                .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, SyncItems.TREADMILL.get())
                 .pattern("  D")
                 .pattern("CCI")
@@ -65,5 +85,13 @@ public final class SyncRecipeProvider extends RecipeProvider {
                 .define('R', Items.REDSTONE)
                 .unlockedBy("has_daylight_detector", has(Items.DAYLIGHT_DETECTOR))
                 .save(output);
+
+        if (GuideMeCompat.isLoaded()) {
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, GuideMeCompat.createGuideItem())
+                    .requires(Items.BOOK)
+                    .requires(Items.REDSTONE, 3)
+                    .unlockedBy("has_book", has(Items.BOOK))
+                    .save(output.withConditions(new ModLoadedCondition("guideme")), GuideMeCompat.GUIDE_ID);
+        }
     }
 }

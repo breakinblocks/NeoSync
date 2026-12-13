@@ -1,6 +1,30 @@
 package com.breakinblocks.neosync.mixins.client;
 
+import com.breakinblocks.neosync.api.event.PlayerSyncEvents;
+import com.breakinblocks.neosync.api.networking.SynchronizationRequestPacket;
+import com.breakinblocks.neosync.api.shell.ClientShell;
+import com.breakinblocks.neosync.api.shell.ShellPriority;
+import com.breakinblocks.neosync.api.shell.ShellState;
+import com.breakinblocks.neosync.client.gui.controller.DeathScreenController;
+import com.breakinblocks.neosync.client.gui.hud.HudController;
+import com.breakinblocks.neosync.common.config.SyncClientConfig;
+import com.breakinblocks.neosync.common.config.SyncConfig;
+import com.breakinblocks.neosync.common.entity.KillableEntity;
+import com.breakinblocks.neosync.common.entity.LookingEntity;
+import com.breakinblocks.neosync.common.entity.PersistentCameraEntity;
+import com.breakinblocks.neosync.common.entity.PersistentCameraEntityGoal;
+import com.breakinblocks.neosync.common.utils.BlockPosUtil;
+import com.breakinblocks.neosync.common.utils.WorldUtil;
+import com.breakinblocks.neosync.compat.sable.SableCompat;
 import com.mojang.authlib.GameProfile;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -10,21 +34,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import com.breakinblocks.neosync.api.event.PlayerSyncEvents;
-import com.breakinblocks.neosync.api.networking.SynchronizationRequestPacket;
-import com.breakinblocks.neosync.api.shell.ClientShell;
-import com.breakinblocks.neosync.api.shell.ShellPriority;
-import com.breakinblocks.neosync.api.shell.ShellState;
-import com.breakinblocks.neosync.client.gui.controller.DeathScreenController;
-import com.breakinblocks.neosync.client.gui.hud.HudController;
-import com.breakinblocks.neosync.common.entity.KillableEntity;
-import com.breakinblocks.neosync.common.entity.LookingEntity;
-import com.breakinblocks.neosync.common.entity.PersistentCameraEntity;
-import com.breakinblocks.neosync.common.entity.PersistentCameraEntityGoal;
-import com.breakinblocks.neosync.common.utils.BlockPosUtil;
-import com.breakinblocks.neosync.common.utils.WorldUtil;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -34,23 +46,19 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Comparator;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
 @OnlyIn(Dist.CLIENT)
 @Mixin(LocalPlayer.class)
-public abstract class  ClientPlayerEntityMixin extends AbstractClientPlayer implements ClientShell, KillableEntity, LookingEntity {
+public abstract class ClientPlayerEntityMixin extends AbstractClientPlayer
+        implements ClientShell, KillableEntity, LookingEntity {
     @Final
     @Shadow
     protected Minecraft minecraft;
 
     @Unique
     private boolean sync$isArtificial = false;
+
+    @Unique
+    private boolean sync$autoSyncOnDeath = true;
 
     @Unique
     private ConcurrentMap<UUID, ShellState> sync$shellsById = new ConcurrentHashMap<>();
@@ -78,25 +86,41 @@ public abstract class  ClientPlayerEntityMixin extends AbstractClientPlayer impl
         PlayerSyncEvents.START_SYNCING.invoker().onStartSyncing(this, state);
 
         BlockPos pos = this.blockPosition();
-        Direction facing = BlockPosUtil.getHorizontalFacing(pos, world).orElse(this.getDirection().getOpposite());
+        Direction facing = BlockPosUtil.getHorizontalFacing(pos, world)
+                .orElse(this.getDirection().getOpposite());
         SynchronizationRequestPacket request = new SynchronizationRequestPacket(state);
-        PersistentCameraEntityGoal cameraGoal = this.isDeadOrDying()
-                ? PersistentCameraEntityGoal.limbo(pos, facing, state.getPos(), __ -> request.send())
-                : PersistentCameraEntityGoal.stairwayToHeaven(pos, facing, state.getPos(), __ -> request.send());
 
+        Runnable sendRequest = () -> {
+            HudController.waitForDestination();
+            request.send();
+        };
         HudController.hide();
-        if (this.isDeadOrDying()) {
-            DeathScreenController.suspend();
-        }
+        DeathScreenController.suspend();
         this.minecraft.setScreen(null);
+        if (!SyncClientConfig.syncCameraAnimation()) {
+            sendRequest.run();
+            return null;
+        }
+
+        PersistentCameraEntityGoal cameraGoal = this.isDeadOrDying()
+                ? PersistentCameraEntityGoal.limbo(pos, facing, state.getPos(), __ -> sendRequest.run())
+                : PersistentCameraEntityGoal.stairwayToHeaven(pos, facing, state.getPos(), __ -> sendRequest.run());
         PersistentCameraEntity.setup(this.minecraft, cameraGoal);
         return null;
     }
 
     @Override
-    public void endSync(ResourceLocation startWorld, BlockPos startPos, Direction startFacing, ResourceLocation targetWorld, BlockPos targetPos, Direction targetFacing, @Nullable ShellState storedState) {
-        LocalPlayer player = (LocalPlayer)(Object)this;
-        boolean syncFailed = Objects.equals(startPos, targetPos);
+    public void endSync(
+            ResourceLocation startWorld,
+            BlockPos startPos,
+            Direction startFacing,
+            ResourceLocation targetWorld,
+            BlockPos targetPos,
+            Direction targetFacing,
+            @Nullable ShellState storedState) {
+        LocalPlayer player = (LocalPlayer) (Object) this;
+        HudController.destinationReady();
+        boolean syncFailed = Objects.equals(startWorld, targetWorld) && Objects.equals(startPos, targetPos);
 
         if (!syncFailed) {
             if (this.getHealth() <= 0) {
@@ -118,18 +142,32 @@ public abstract class  ClientPlayerEntityMixin extends AbstractClientPlayer impl
             PersistentCameraEntity.unset(this.minecraft);
             HudController.restore();
             DeathScreenController.restore();
-            if (!syncFailed) {
+            if (syncFailed) {
+                if (this.isDeadOrDying()) {
+                    this.minecraft.setScreen(null);
+                }
+            } else {
                 PlayerSyncEvents.STOP_SYNCING.invoker().onStopSyncing(this, startPos, storedState);
             }
         };
 
-        boolean enableCamera = Objects.equals(startWorld, targetWorld);
+        boolean enableCamera = SyncClientConfig.syncCameraAnimation()
+                && Objects.equals(startWorld, targetWorld)
+                && !this.sync$isOnSublevel(startPos)
+                && !this.sync$isOnSublevel(targetPos)
+                && SableCompat.getTrackingSublevel(player) == null;
         if (enableCamera) {
-            PersistentCameraEntityGoal cameraGoal = PersistentCameraEntityGoal.highwayToHell(startPos, startFacing, targetPos, targetFacing, __ -> restore.run());
+            PersistentCameraEntityGoal cameraGoal = PersistentCameraEntityGoal.highwayToHell(
+                    startPos, startFacing, targetPos, targetFacing, __ -> restore.run());
             PersistentCameraEntity.setup(this.minecraft, cameraGoal);
         } else {
             restore.run();
         }
+    }
+
+    @Unique
+    private boolean sync$isOnSublevel(BlockPos pos) {
+        return SableCompat.findSublevelAt(this.level(), Vec3.atCenterOf(pos)) != null;
     }
 
     @Override
@@ -145,6 +183,16 @@ public abstract class  ClientPlayerEntityMixin extends AbstractClientPlayer impl
     @Override
     public void changeArtificialStatus(boolean isArtificial) {
         this.sync$isArtificial = isArtificial;
+    }
+
+    @Override
+    public boolean isDeathSyncEnabled() {
+        return this.sync$autoSyncOnDeath;
+    }
+
+    @Override
+    public void setDeathSyncEnabled(boolean enabled) {
+        this.sync$autoSyncOnDeath = enabled;
     }
 
     @Override
@@ -190,15 +238,23 @@ public abstract class  ClientPlayerEntityMixin extends AbstractClientPlayer impl
 
     @Override
     public void onKillableEntityDeath() {
-        boolean canRespawn = this.sync$shellsById.values().stream()
-                .anyMatch(s -> this.canBeApplied(s) && s.getProgress() >= ShellState.PROGRESS_DONE);
+        if (!this.sync$isArtificial) {
+            return;
+        }
+
         BlockPos pos = this.blockPosition();
         ResourceLocation world = WorldUtil.getId(this.level());
-        Comparator<ShellState> comparator = ShellPriority.asComparator(world, pos, ShellPriority.NATURAL);
-        ShellState respawnShell = canRespawn ? this.sync$shellsById.values().stream()
-                .filter(x -> this.canBeApplied(x) && x.getProgress() >= ShellState.PROGRESS_DONE)
+        List<ShellPriority> priorities = SyncConfig.getInstance().syncPriority().stream()
+                .map(SyncConfig.ShellPriorityEntry::priority)
+                .collect(Collectors.toList());
+        if (priorities.isEmpty()) {
+            priorities = List.of(ShellPriority.NATURAL);
+        }
+        Comparator<ShellState> comparator = ShellPriority.asComparator(world, pos, priorities);
+        ShellState respawnShell = this.sync$shellsById.values().stream()
+                .filter(this::canAutoSyncInto)
                 .min(comparator)
-                .orElse(null) : null;
+                .orElse(null);
         if (respawnShell != null) {
             this.beginSync(respawnShell);
         }

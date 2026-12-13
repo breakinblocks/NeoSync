@@ -1,5 +1,7 @@
 package com.breakinblocks.neosync.client.render.block.entity;
 
+import com.breakinblocks.neosync.client.model.DoubleBlockModel;
+import com.breakinblocks.neosync.common.block.entity.DoubleBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -13,11 +15,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import com.breakinblocks.neosync.client.model.DoubleBlockModel;
-import com.breakinblocks.neosync.common.block.entity.DoubleBlockEntity;
 
 @OnlyIn(Dist.CLIENT)
-public abstract class DoubleBlockEntityRenderer<T extends BlockEntity & DoubleBlockEntity> implements BlockEntityRenderer<T> {
+public abstract class DoubleBlockEntityRenderer<T extends BlockEntity & DoubleBlockEntity>
+        implements BlockEntityRenderer<T> {
     protected final BlockEntityRendererProvider.Context context;
 
     public DoubleBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
@@ -25,7 +26,13 @@ public abstract class DoubleBlockEntityRenderer<T extends BlockEntity & DoubleBl
     }
 
     @Override
-    public void render(T blockEntity, float tickDelta, PoseStack matrices, MultiBufferSource vertexConsumers, int light, int overlay) {
+    public void render(
+            T blockEntity,
+            float tickDelta,
+            PoseStack matrices,
+            MultiBufferSource vertexConsumers,
+            int light,
+            int overlay) {
         BlockState blockState = this.getBlockState(blockEntity);
 
         matrices.pushPose();
@@ -38,7 +45,7 @@ public abstract class DoubleBlockEntityRenderer<T extends BlockEntity & DoubleBl
             matrices.mulPose(Axis.YP.rotationDegrees(rotation));
 
             DoubleBlockModel model = this.getModel(blockEntity, blockState, tickDelta);
-            ResourceLocation textureId = this.getTextureId();
+            ResourceLocation textureId = this.getTextureId(blockEntity);
             VertexConsumer consumer = vertexConsumers.getBuffer(model.renderType(textureId));
 
             if (blockEntity.hasLevel()) {
@@ -63,5 +70,5 @@ public abstract class DoubleBlockEntityRenderer<T extends BlockEntity & DoubleBl
 
     protected abstract BlockState getDefaultState();
 
-    protected abstract ResourceLocation getTextureId();
+    protected abstract ResourceLocation getTextureId(T blockEntity);
 }

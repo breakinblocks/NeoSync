@@ -1,13 +1,12 @@
 package com.breakinblocks.neosync.api.shell;
 
-import net.minecraft.util.Tuple;
-import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.UUID;
 import java.util.stream.Stream;
+import net.minecraft.util.Tuple;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * An interface that represents a replicable life form.
@@ -48,6 +47,22 @@ public interface Shell extends ShellStateManager {
     @Contract("null -> false")
     default boolean canBeApplied(ShellState state) {
         return this.isValidShellState(state) && this.getShellOwnerUuid().equals(state.getOwnerUuid());
+    }
+
+    boolean isDeathSyncEnabled();
+
+    void setDeathSyncEnabled(boolean enabled);
+
+    @Contract("null -> false")
+    default boolean canAutoSyncInto(ShellState state) {
+        return this.isDeathSyncEnabled()
+                && this.canBeApplied(state)
+                && state.getProgress() >= ShellState.PROGRESS_DONE
+                && !state.isManualOnly();
+    }
+
+    default boolean hasAutoSyncTarget() {
+        return this.getAvailableShellStates().anyMatch(this::canAutoSyncInto);
     }
 
     /**
@@ -97,5 +112,5 @@ public interface Shell extends ShellStateManager {
     }
 
     @Override
-    default void clearPendingUpdates(UUID owner) { }
+    default void clearPendingUpdates(UUID owner) {}
 }
