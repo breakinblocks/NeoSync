@@ -5,6 +5,7 @@
 ### Added
 
 - Each shell stores its own Clockware augments and restores them when you sync back into it. Fresh shells start with empty augment slots. (#18)
+- Expanded Simplified Chinese translations for commands, the shell selector, JEI descriptions, and sync status messages. (#22)
 
 ### Fixed
 
