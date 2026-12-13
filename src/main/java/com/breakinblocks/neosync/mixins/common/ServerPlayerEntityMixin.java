@@ -5,11 +5,13 @@ import com.breakinblocks.neosync.api.event.PlayerSyncEvents;
 import com.breakinblocks.neosync.api.networking.PlayerIsAlivePacket;
 import com.breakinblocks.neosync.api.networking.ShellStateUpdatePacket;
 import com.breakinblocks.neosync.api.networking.ShellUpdatePacket;
+import com.breakinblocks.neosync.api.networking.SynchronizationRequestPacket;
 import com.breakinblocks.neosync.api.networking.SynchronizationResponsePacket;
 import com.breakinblocks.neosync.api.shell.*;
 import com.breakinblocks.neosync.common.config.SyncConfig;
 import com.breakinblocks.neosync.common.entity.KillableEntity;
 import com.breakinblocks.neosync.common.entity.ShellArrival;
+import com.breakinblocks.neosync.common.entity.ShellDestinationPreparation;
 import com.breakinblocks.neosync.common.entity.damage.SyncDamageTypeTags;
 import com.breakinblocks.neosync.common.utils.BlockPosUtil;
 import com.breakinblocks.neosync.common.utils.WorldUtil;
@@ -231,8 +233,14 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
         if (state.getSubLevelUuid() == null) {
             targetWorld.getChunk(targetPos.getX() >> 4, targetPos.getZ() >> 4);
         }
-        return ShellStateContainer.findAt(
+        ShellStateContainer container = ShellStateContainer.findAt(
                 targetWorld, targetPos, state.getLocalOffset(), (ServerPlayer) (Object) this, state.getSubLevelUuid());
+        ShellState stored = container == null ? null : container.getShellState();
+        return this.canBeApplied(stored)
+                        && state.getUuid().equals(stored.getUuid())
+                        && stored.getProgress() >= ShellState.PROGRESS_DONE
+                ? container
+                : null;
     }
 
     @Unique
@@ -277,7 +285,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
 
         ShellStateContainer targetShellContainer = this.findTargetContainer(targetWorld, state);
         if (!state.isVirtual()) {
-            if (targetShellContainer == null || !this.canBeApplied(targetShellContainer.getShellState())) {
+            if (targetShellContainer == null) {
                 this.failPendingSync(previousWorldId, previousPos, previousFacing);
                 return;
             }
@@ -472,7 +480,11 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
         ServerPlayer player = (ServerPlayer) (Object) this;
 
         if (this.pendingSyncTarget != null && !this.isRemoved()) {
-            this.completePendingSync();
+            ShellDestinationPreparation.whenReady(
+                    player, this.getShellStateByUuid(this.pendingSyncTarget), this::completePendingSync, failure -> {
+                        this.pendingSyncTarget = null;
+                        SynchronizationRequestPacket.sendFailure(player, failure);
+                    });
         }
 
         if (this.shellDirty) {
@@ -580,7 +592,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
     @Override
     public boolean updateKillableEntityPostDeath() {
         this.deathTime = Mth.clamp(++this.deathTime, 0, 20);
-        if (this.pendingSyncTarget != null) {
+        if (this.pendingSyncTarget != null || ShellDestinationPreparation.isWaiting((ServerPlayer) (Object) this)) {
             return true;
         }
 
