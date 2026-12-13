@@ -9,6 +9,7 @@ import com.breakinblocks.neosync.common.config.SyncClientConfig;
 import com.breakinblocks.neosync.common.config.SyncConfig;
 import com.breakinblocks.neosync.common.item.SyncCreativeTabs;
 import com.breakinblocks.neosync.common.item.SyncItems;
+import com.breakinblocks.neosync.compat.clockware.ClockwareShellState;
 import com.breakinblocks.neosync.compat.curios.CuriosCompat;
 import com.breakinblocks.neosync.compat.mekanism.MekanismCompat;
 import com.breakinblocks.neosync.compat.thirst.ThirstCompat;
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -35,6 +37,9 @@ public class NeoSync {
         SyncItems.ITEMS.register(modEventBus);
 
         SyncCommands.init();
+        if (ModList.get().isLoaded("clockware")) {
+            ClockwareShellState.register();
+        }
         CuriosCompat.init();
         MekanismCompat.init();
         ThirstCompat.init();

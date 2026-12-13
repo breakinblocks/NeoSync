@@ -78,3 +78,10 @@ type="optional"
 versionRange="[21.1,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.neosync]]
+modId="clockware"
+type="optional"
+versionRange="[1.0,)"
+ordering="AFTER"
+side="BOTH"

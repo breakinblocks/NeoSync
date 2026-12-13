@@ -1,6 +1,7 @@
 package com.breakinblocks.neosync.common.block.entity;
 
 import com.breakinblocks.neosync.api.shell.ShellState;
+import com.breakinblocks.neosync.compat.clockware.ClockwareShellState;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.mojang.authlib.GameProfile;
@@ -18,6 +19,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.ModList;
 
 @OnlyIn(Dist.CLIENT)
 public class ShellEntity extends RemotePlayer {
@@ -41,6 +43,12 @@ public class ShellEntity extends RemotePlayer {
         this.pitchProgress = 0;
         this.state = state;
         state.getInventory().copyTo(this.getInventory());
+        if (ModList.get().isLoaded("clockware")) {
+            ClockwareShellState augments = state.getComponent().as(ClockwareShellState.class);
+            if (augments != null) {
+                augments.equip(this);
+            }
+        }
         this.playerEntry = getPlayerEntry(state);
         this.moveTo(
                 state.getPos().getX() + 0.5,

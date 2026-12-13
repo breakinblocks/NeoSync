@@ -114,6 +114,8 @@ dependencies {
 
     localRuntime "maven.modrinth:mekanism:${project.mekanism_version}"
 
+    compileOnly "maven.modrinth:clockware:${project.clockware_version}"
+
     compileOnly "maven.modrinth:thirst-was-taken-2:${project.thirst_was_taken_version}"
 
     compileOnly "org.appliedenergistics:guideme:${project.guideme_version}"
