@@ -8,6 +8,7 @@ import com.breakinblocks.neosync.common.utils.BlockPosUtil;
 import com.breakinblocks.neosync.compat.sable.SableCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -117,7 +118,12 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
     @OnlyIn(Dist.CLIENT)
     public void onEntityCollisionClient(Entity entity, BlockState state) {
         Minecraft client = Minecraft.getInstance();
-        if (!(entity instanceof Player player)) {
+        if (!(entity instanceof Player player) || player != client.player) {
+            return;
+        }
+
+        if (player.isShiftKeyDown()) {
+            this.entityState = EntityState.NONE;
             return;
         }
 
@@ -125,9 +131,18 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
         Vec3 effectivePos =
                 sublevel != null ? SableCompat.worldToLocal(sublevel, entity.position()) : entity.position();
 
+        if (this.entityState == EntityState.NONE || this.entityState == EntityState.ENTERING) {
+            // Collision also fires when only the bounding box brushes a wall.
+            if (Math.abs(effectivePos.x - (this.worldPosition.getX() + 0.5)) > 0.35
+                    || Math.abs(effectivePos.z - (this.worldPosition.getZ() + 0.5)) > 0.35) {
+                this.entityState = EntityState.NONE;
+                return;
+            }
+        }
+
         if (this.entityState == EntityState.NONE) {
             boolean isInside = BlockPosUtil.isEntityInside(effectivePos, this.worldPosition);
-            PlayerSyncEvents.ShellSelectionFailureReason failureReason = !isInside && client.player == entity
+            PlayerSyncEvents.ShellSelectionFailureReason failureReason = !isInside
                     ? PlayerSyncEvents.ALLOW_SHELL_SELECTION.invoker().allowShellSelection(player, this)
                     : null;
             this.entityState = isInside || failureReason != null ? EntityState.CHILLING : EntityState.ENTERING;
@@ -143,7 +158,6 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
         }
 
         if (this.entityState == EntityState.ENTERING
-                && client.player == entity
                 && client.screen == null
                 && BlockPosUtil.isEntityInside(effectivePos, this.worldPosition)) {
             client.setScreen(new ShellSelectorGUI(
@@ -152,12 +166,12 @@ public class ShellStorageBlockEntity extends AbstractShellContainerBlockEntity i
     }
 
     @OnlyIn(Dist.CLIENT)
-    private void moveTowardBlock(Entity entity, Object sublevel, net.minecraft.core.Direction facing, boolean inside) {
+    private void moveTowardBlock(Entity entity, Object sublevel, Direction facing, boolean inside) {
         if (sublevel == null) {
             BlockPosUtil.moveEntity(entity, this.worldPosition, facing, inside);
             return;
         }
-        net.minecraft.core.Direction targetDirection = facing.getOpposite();
+        Direction targetDirection = facing.getOpposite();
         double tx = this.worldPosition.getX() + 0.5;
         double tz = this.worldPosition.getZ() + 0.5;
         if (!inside) {
