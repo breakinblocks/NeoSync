@@ -35,6 +35,8 @@ public class ShellEntity extends RemotePlayer {
 
     public ShellEntity(ClientLevel world, ShellState state) {
         super(world, buildProfile(state));
+        // Keep the owner profile for skins and give equipment lookups the identity of this body.
+        this.setUUID(state.getUuid());
         this.isActive = false;
         this.pitchProgress = 0;
         this.state = state;
