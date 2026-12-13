@@ -41,6 +41,7 @@ import net.minecraft.util.Tuple;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -49,6 +50,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.EventHooks;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -200,7 +202,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
             }
         }
 
-        if (!this.moveInto(state, targetShellContainer)) {
+        if (!this.moveInto(state, targetShellContainer, isDead)) {
             if (currentShellContainer != null) {
                 if (storedState != null && currentShellContainer.isRemotelyAccessible()) {
                     this.remove(storedState);
@@ -234,10 +236,10 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
     }
 
     @Unique
-    private boolean moveInto(ShellState state, ShellStateContainer targetShellContainer) {
+    private boolean moveInto(ShellState state, ShellStateContainer targetShellContainer, boolean afterDeath) {
         ServerPlayer player = (ServerPlayer) (Object) this;
         if (targetShellContainer == null) {
-            if (!this.tryApply(ShellState.anchor(player, state.getWorld(), state.getPos()))) {
+            if (!this.tryApply(ShellState.anchor(player, state.getWorld(), state.getPos()), afterDeath)) {
                 return false;
             }
             if (state.isTemporary()) {
@@ -245,7 +247,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
             }
             return true;
         }
-        if (!this.tryApply(state)) {
+        if (!this.tryApply(state, afterDeath)) {
             return false;
         }
         targetShellContainer.setShellState(null);
@@ -282,7 +284,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
             state = targetShellContainer.getShellState();
         }
 
-        if (!this.moveInto(state, targetShellContainer)) {
+        if (!this.moveInto(state, targetShellContainer, true)) {
             this.failPendingSync(previousWorldId, previousPos, previousFacing);
             return;
         }
@@ -309,11 +311,11 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
 
     @Override
     public void apply(ShellState state) {
-        this.tryApply(state);
+        this.tryApply(state, false);
     }
 
     @Unique
-    private boolean tryApply(ShellState state) {
+    private boolean tryApply(ShellState state, boolean afterDeath) {
         Objects.requireNonNull(state);
 
         ServerPlayer serverPlayer = (ServerPlayer) (Object) this;
@@ -328,6 +330,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
             return false;
         }
 
+        boolean revivingInPlace = afterDeath && this.isDeadOrDying();
         this.stopRiding();
         this.removeEntitiesOnShoulder();
         this.clearFire();
@@ -353,7 +356,24 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
 
         Inventory inventory = this.getInventory();
         int selectedSlot = inventory.selected;
+        Map<Integer, ItemStack> retained = new LinkedHashMap<>();
+        if (afterDeath) {
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                if (!inventory.getItem(slot).isEmpty()) {
+                    retained.put(slot, inventory.removeItemNoUpdate(slot));
+                }
+            }
+        }
         state.getInventory().copyTo(inventory);
+        // Restore original slots first so overflow cannot occupy another retained item's slot.
+        retained.entrySet().removeIf(entry -> {
+            if (!inventory.getItem(entry.getKey()).isEmpty()) {
+                return false;
+            }
+            inventory.setItem(entry.getKey(), entry.getValue());
+            return true;
+        });
+        retained.values().forEach(inventory::placeItemBackInInventory);
         inventory.selected = selectedSlot;
 
         ShellStateComponent playerComponent = ShellStateComponent.of(serverPlayer);
@@ -376,6 +396,10 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
         this.lastSentHealth = -1;
         this.lastSentFood = -1;
         this.shellDirty = true;
+        if (revivingInPlace) {
+            // Vanilla fires this after a respawn with a replacement player. Shells can revive the same entity.
+            EventHooks.firePlayerRespawnEvent(serverPlayer, false);
+        }
         return true;
     }
 
