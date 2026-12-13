@@ -1,10 +1,10 @@
 package com.breakinblocks.neosync.api.shell;
 
+import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.UUID;
 import java.util.stream.Stream;
-import net.minecraft.util.Tuple;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 
@@ -107,7 +107,7 @@ public interface Shell extends ShellStateManager {
     }
 
     @Override
-    default Collection<Tuple<ShellStateUpdateType, ShellState>> peekPendingUpdates(UUID owner) {
+    default Collection<Pair<ShellStateUpdateType, ShellState>> peekPendingUpdates(UUID owner) {
         return Collections.emptyList();
     }
 

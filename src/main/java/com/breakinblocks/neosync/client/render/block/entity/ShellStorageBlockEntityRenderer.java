@@ -94,7 +94,19 @@ public class ShellStorageBlockEntityRenderer
                 OverlayTexture.NO_OVERLAY,
                 color,
                 null,
-                0,
-                state.breakProgress);
+                0);
+        if (state.breakProgress != null) {
+            submitNodeCollector
+                    .order(1)
+                    .submitCrumblingOverlay(
+                            this.ledModel,
+                            Unit.INSTANCE,
+                            poseStack,
+                            this.ledModel.renderType(state.texture),
+                            state.lightCoords,
+                            OverlayTexture.NO_OVERLAY,
+                            color,
+                            state.breakProgress);
+        }
     }
 }

@@ -29,7 +29,7 @@ public final class ClientShellStorageInteraction {
             if (failureReason != null) {
                 player.sendSystemMessage(failureReason.toText());
             }
-        } else if (blockEntity.getEntityState() != EntityState.CHILLING && client.screen == null) {
+        } else if (blockEntity.getEntityState() != EntityState.CHILLING && client.gui.screen() == null) {
             BlockPosUtil.moveEntity(
                     entity,
                     blockEntity.getBlockPos(),
@@ -39,9 +39,9 @@ public final class ClientShellStorageInteraction {
 
         if (blockEntity.getEntityState() == EntityState.ENTERING
                 && client.player == entity
-                && client.screen == null
+                && client.gui.screen() == null
                 && BlockPosUtil.isEntityInside(entity, blockEntity.getBlockPos())) {
-            client.setScreen(new ShellSelectorGUI(
+            client.gui.setScreen(new ShellSelectorGUI(
                     () -> blockEntity.setEntityState(EntityState.LEAVING),
                     () -> blockEntity.setEntityState(EntityState.CHILLING)));
         }

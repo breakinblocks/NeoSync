@@ -11,17 +11,18 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 
 public class TreadmillEnergyCategory implements IRecipeCategory<TreadmillEnergyCategory.TreadmillEnergyRecipe> {
-    public static final RecipeType<TreadmillEnergyRecipe> RECIPE_TYPE =
-            RecipeType.create(NeoSync.MOD_ID, "treadmill_energy", TreadmillEnergyRecipe.class);
+    public static final IRecipeType<TreadmillEnergyRecipe> RECIPE_TYPE =
+            IRecipeType.create(NeoSync.MOD_ID, "treadmill_energy", TreadmillEnergyRecipe.class);
 
     private final IDrawable icon;
 
@@ -31,13 +32,13 @@ public class TreadmillEnergyCategory implements IRecipeCategory<TreadmillEnergyC
 
     public static List<TreadmillEnergyRecipe> buildRecipes() {
         return SyncConfig.getInstance().energyMap().stream()
-                .filter(entry -> entry.getEntityType() != EntityType.PLAYER)
+                .filter(entry -> entry.getEntityType() != EntityTypes.PLAYER)
                 .map(entry -> new TreadmillEnergyRecipe(entry.getEntityType(), entry.outputEnergyQuantity()))
                 .collect(Collectors.toList());
     }
 
     @Override
-    public RecipeType<TreadmillEnergyRecipe> getRecipeType() {
+    public IRecipeType<TreadmillEnergyRecipe> getRecipeType() {
         return RECIPE_TYPE;
     }
 
@@ -66,7 +67,7 @@ public class TreadmillEnergyCategory implements IRecipeCategory<TreadmillEnergyC
         ItemStack display = SpawnEggItem.byId(recipe.entity())
                 .map(holder -> new ItemStack(holder.value()))
                 .orElse(new ItemStack(Items.EGG));
-        builder.addSlot(RecipeIngredientRole.INPUT, 6, 7).addItemStack(display);
+        builder.addSlot(RecipeIngredientRole.INPUT, 6, 7).add(display);
     }
 
     @Override

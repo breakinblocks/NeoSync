@@ -79,7 +79,7 @@ public final class ClientNetworkHandler {
         if (client.player == null) {
             return;
         }
-        client.setScreen(new ShellSelectorGUI(null, null));
+        client.gui.setScreen(new ShellSelectorGUI(null, null));
     }
 
     public static void onShellDestroyed(ShellDestroyedPacket payload) {

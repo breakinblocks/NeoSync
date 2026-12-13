@@ -16,11 +16,11 @@ public final class SyncBlockTagsProvider extends BlockTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(SyncBlocks.SHELL_STORAGE.get())
-                .add(SyncBlocks.SHELL_CONSTRUCTOR.get())
-                .add(SyncBlocks.ZERO_POINT_SHELL_STORAGE.get())
-                .add(SyncBlocks.ZERO_POINT_SHELL_CONSTRUCTOR.get())
-                .add(SyncBlocks.MANUAL_SHELL_STORAGE.get())
-                .add(SyncBlocks.TREADMILL.get());
+                .add(SyncBlocks.SHELL_STORAGE.key())
+                .add(SyncBlocks.SHELL_CONSTRUCTOR.key())
+                .add(SyncBlocks.ZERO_POINT_SHELL_STORAGE.key())
+                .add(SyncBlocks.ZERO_POINT_SHELL_CONSTRUCTOR.key())
+                .add(SyncBlocks.MANUAL_SHELL_STORAGE.key())
+                .add(SyncBlocks.TREADMILL.key());
     }
 }

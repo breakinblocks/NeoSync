@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "neosync:guide"
+        "recipes": "neosync:guide"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

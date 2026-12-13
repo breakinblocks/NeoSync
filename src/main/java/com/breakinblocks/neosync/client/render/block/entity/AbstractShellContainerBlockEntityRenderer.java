@@ -18,7 +18,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -90,15 +89,7 @@ public abstract class AbstractShellContainerBlockEntityRenderer<T extends Abstra
             CameraRenderState camera) {
         poseStack.pushPose();
         applyMachineTransform(poseStack, state.facing);
-        submitNodeCollector.submitModel(
-                this.getModel(),
-                state,
-                poseStack,
-                state.texture,
-                state.lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                0,
-                state.breakProgress);
+        submitMachineModel(submitNodeCollector, this.getModel(), state, poseStack, state.texture);
         this.submitExtras(state, poseStack, submitNodeCollector);
         poseStack.popPose();
 
@@ -117,7 +108,7 @@ public abstract class AbstractShellContainerBlockEntityRenderer<T extends Abstra
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        poseStack.mulPose(new Quaternionf().rotationY((float) Math.toRadians(facingYaw(state.facing))));
+        poseStack.rotate(new Quaternionf().rotationY((float) Math.toRadians(facingYaw(state.facing))));
         dispatcher.submit(state.shellEntityState, camera, 0.0, 0.0, 0.0, poseStack, submitNodeCollector);
         poseStack.popPose();
     }
@@ -126,18 +117,10 @@ public abstract class AbstractShellContainerBlockEntityRenderer<T extends Abstra
             ShellContainerRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        poseStack.mulPose(Axis.YP.rotationDegrees(facingYaw(state.facing) + 180F));
+        poseStack.rotate(Axis.YP.rotationDegrees(facingYaw(state.facing) + 180F));
         poseStack.scale(-1F, -1F, 1F);
         poseStack.translate(0.0, -1.501, 0.0);
-        submitNodeCollector.submitModel(
-                this.voxelModel,
-                state,
-                poseStack,
-                VOXEL_TEXTURE,
-                state.lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                0,
-                state.breakProgress);
+        submitMachineModel(submitNodeCollector, this.voxelModel, state, poseStack, VOXEL_TEXTURE);
         poseStack.popPose();
     }
 
@@ -168,7 +151,7 @@ public abstract class AbstractShellContainerBlockEntityRenderer<T extends Abstra
     public static void applyMachineTransform(PoseStack poseStack, Direction facing) {
         poseStack.translate(0.5F, 0.75F, 0.5F);
         poseStack.scale(-0.5F, -0.5F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
+        poseStack.rotate(Axis.YP.rotationDegrees(facing.toYRot()));
     }
 
     @Nullable

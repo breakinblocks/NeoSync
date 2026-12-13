@@ -14,7 +14,7 @@
     "client.ClientPlayerEntityMixin",
     "client.ClientPlayerInteractionManagerMixin",
     "client.EntityMixin",
-    "client.MinecraftClientMixin"
+    "client.GuiMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -102,7 +102,7 @@ public final class SyncSpecialModelRenderers {
             poseStack.pushPose();
             AbstractShellContainerBlockEntityRenderer.applyMachineTransform(poseStack, Direction.SOUTH);
             submitNodeCollector.submitModel(
-                    this.model, this.state, poseStack, this.texture, lightCoords, overlayCoords, outlineColor, null);
+                    this.model, this.state, poseStack, this.texture, lightCoords, overlayCoords, outlineColor);
             poseStack.popPose();
         }
 

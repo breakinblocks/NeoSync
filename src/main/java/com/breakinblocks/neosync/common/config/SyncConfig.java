@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -428,9 +429,9 @@ public class SyncConfig {
         default EntityType<?> getEntityType() {
             Identifier id = Identifier.tryParse(this.entityId());
             if (id == null) {
-                return EntityType.PIG;
+                return EntityTypes.PIG;
             }
-            return BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(EntityType.PIG);
+            return BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(EntityTypes.PIG);
         }
 
         static EnergyMapEntry of(EntityType<?> entityType, long outputEnergyQuantity) {

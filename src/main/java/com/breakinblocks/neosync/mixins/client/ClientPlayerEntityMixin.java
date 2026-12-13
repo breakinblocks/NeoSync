@@ -86,7 +86,7 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayer
 
         HudController.hide();
         DeathScreenController.suspend();
-        this.minecraft.setScreen(null);
+        this.minecraft.gui.setScreen(null);
         if (!SyncClientConfig.syncCameraAnimation()) {
             request.send();
             return null;
@@ -132,7 +132,7 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayer
             DeathScreenController.restore();
             if (syncFailed) {
                 if (this.isDeadOrDying()) {
-                    this.minecraft.setScreen(null);
+                    this.minecraft.gui.setScreen(null);
                 }
             } else {
                 PlayerSyncEvents.STOP_SYNCING.invoker().onStopSyncing(this, startPos, storedState);

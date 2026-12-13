@@ -1,6 +1,7 @@
 package com.breakinblocks.neosync.common.entity;
 
 import com.breakinblocks.neosync.NeoSync;
+import com.breakinblocks.neosync.client.ClientEntityIds;
 import com.breakinblocks.neosync.client.gui.controller.DeathScreenController;
 import com.breakinblocks.neosync.client.gui.hud.HudController;
 import java.util.Objects;
@@ -36,7 +37,9 @@ public class PersistentCameraEntity extends LocalPlayer {
                 player.getRecipeBook(),
                 Input.EMPTY,
                 false,
-                ChatAbilities.NO_RESTRICTIONS);
+                ChatAbilities.NO_RESTRICTIONS,
+                player.itemActivation());
+        this.setId(ClientEntityIds.next());
         this.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
         this.setYRot(player.getYRot());
         this.setXRot(player.getXRot());
@@ -185,7 +188,7 @@ public class PersistentCameraEntity extends LocalPlayer {
                 HudController.restore();
                 DeathScreenController.restore();
                 if (client.player != null && client.player.isDeadOrDying()) {
-                    client.setScreen(null);
+                    client.gui.setScreen(null);
                 }
             }
             return;

@@ -2,7 +2,6 @@ package com.breakinblocks.neosync.common.block;
 
 import com.breakinblocks.neosync.client.ClientShellStorageInteraction;
 import com.breakinblocks.neosync.common.block.entity.ShellStorageBlockEntity;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -21,7 +20,6 @@ import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings("deprecation")
 public class ShellStorageBlock extends AbstractShellContainerBlock {
-    public static final MapCodec<ShellStorageBlock> CODEC = simpleCodec(ShellStorageBlock::new);
     public static final BooleanProperty ENABLED = BlockStateProperties.ENABLED;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
@@ -32,11 +30,6 @@ public class ShellStorageBlock extends AbstractShellContainerBlock {
                 .setValue(OPEN, false)
                 .setValue(ENABLED, false)
                 .setValue(POWERED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends ShellStorageBlock> codec() {
-        return CODEC;
     }
 
     public static boolean isEnabled(BlockState state) {

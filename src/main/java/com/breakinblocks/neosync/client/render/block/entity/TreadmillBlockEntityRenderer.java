@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -54,15 +53,7 @@ public class TreadmillBlockEntityRenderer
             CameraRenderState camera) {
         poseStack.pushPose();
         AbstractShellContainerBlockEntityRenderer.applyMachineTransform(poseStack, state.facing);
-        submitNodeCollector.submitModel(
-                this.model,
-                state,
-                poseStack,
-                TEXTURE,
-                state.lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                0,
-                state.breakProgress);
+        submitMachineModel(submitNodeCollector, this.model, state, poseStack, TEXTURE);
         poseStack.popPose();
     }
 }

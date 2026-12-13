@@ -2,7 +2,7 @@ package com.breakinblocks.neosync.client.gui.hud;
 
 import com.breakinblocks.neosync.NeoSync;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
+import net.minecraft.client.gui.Hud;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,31 +23,35 @@ public final class HudController {
     }
 
     public static void restore() {
-        Options opts = options();
-        if (opts == null) {
+        Hud hud = hud();
+        if (hud == null) {
             wasHudHidden = null;
             return;
         }
         if (wasHudHidden != null) {
-            opts.hideGui = wasHudHidden;
+            if (hud.isHidden() != wasHudHidden) {
+                hud.toggle();
+            }
             wasHudHidden = null;
         }
     }
 
     private static void setHudHidden(boolean value) {
-        Options opts = options();
-        if (opts == null) {
+        Hud hud = hud();
+        if (hud == null) {
             return;
         }
         if (wasHudHidden == null) {
-            wasHudHidden = opts.hideGui;
+            wasHudHidden = hud.isHidden();
         }
-        opts.hideGui = value;
+        if (hud.isHidden() != value) {
+            hud.toggle();
+        }
     }
 
-    private static Options options() {
+    private static Hud hud() {
         Minecraft mc = Minecraft.getInstance();
-        return mc == null ? null : mc.options;
+        return mc == null ? null : mc.gui.hud;
     }
 
     @SubscribeEvent

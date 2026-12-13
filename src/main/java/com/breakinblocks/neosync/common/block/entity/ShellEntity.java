@@ -1,6 +1,7 @@
 package com.breakinblocks.neosync.common.block.entity;
 
 import com.breakinblocks.neosync.api.shell.ShellState;
+import com.breakinblocks.neosync.client.ClientEntityIds;
 import com.breakinblocks.neosync.compat.curios.CuriosClientCompat;
 import com.google.common.collect.ImmutableMultimap;
 import com.mojang.authlib.GameProfile;
@@ -31,6 +32,7 @@ public class ShellEntity extends RemotePlayer {
 
     public ShellEntity(ClientLevel world, ShellState state) {
         super(world, buildProfile(state));
+        this.setId(ClientEntityIds.next());
         this.isActive = false;
         this.pitchProgress = 0;
         this.state = state;
