@@ -84,17 +84,21 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayer
                 .orElse(this.getDirection().getOpposite());
         SynchronizationRequestPacket request = new SynchronizationRequestPacket(state);
 
+        Runnable sendRequest = () -> {
+            HudController.waitForDestination();
+            request.send();
+        };
         HudController.hide();
         DeathScreenController.suspend();
         this.minecraft.setScreen(null);
         if (!SyncClientConfig.syncCameraAnimation()) {
-            request.send();
+            sendRequest.run();
             return null;
         }
 
         PersistentCameraEntityGoal cameraGoal = this.isDeadOrDying()
-                ? PersistentCameraEntityGoal.limbo(pos, facing, state.getPos(), __ -> request.send())
-                : PersistentCameraEntityGoal.stairwayToHeaven(pos, facing, state.getPos(), __ -> request.send());
+                ? PersistentCameraEntityGoal.limbo(pos, facing, state.getPos(), __ -> sendRequest.run())
+                : PersistentCameraEntityGoal.stairwayToHeaven(pos, facing, state.getPos(), __ -> sendRequest.run());
         PersistentCameraEntity.setup(this.minecraft, cameraGoal);
         return null;
     }
@@ -108,7 +112,8 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayer
             BlockPos targetPos,
             Direction targetFacing,
             @Nullable ShellState storedState) {
-        boolean syncFailed = Objects.equals(startPos, targetPos);
+        HudController.destinationReady();
+        boolean syncFailed = Objects.equals(startWorld, targetWorld) && Objects.equals(startPos, targetPos);
 
         if (!syncFailed) {
             if (this.getHealth() <= 0) {

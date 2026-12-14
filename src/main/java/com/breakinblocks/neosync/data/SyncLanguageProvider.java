@@ -49,6 +49,8 @@ public final class SyncLanguageProvider extends LanguageProvider {
         add("command.neosync.anchor.list.entry", "%s has a respawn anchor at %s in %s");
         add("command.neosync.anchor.list.entry.temporary", "%s has a one-time respawn anchor at %s in %s");
 
+        add("event.neosync.request.preparing", "Preparing shell destination...");
+        add("event.neosync.request.timeout", "The destination took too long to load. Try syncing again.");
         add("event.neosync.request.fail.invalid.shell", "The selected shell is not owned by the current player");
         add(
                 "event.neosync.request.fail.invalid.location.current",
