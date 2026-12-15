@@ -12,6 +12,7 @@ import com.breakinblocks.neosync.common.item.SyncItems;
 import com.breakinblocks.neosync.compat.clockware.ClockwareShellState;
 import com.breakinblocks.neosync.compat.curios.CuriosCompat;
 import com.breakinblocks.neosync.compat.mekanism.MekanismCompat;
+import com.breakinblocks.neosync.compat.nuclearradiation.NuclearRadiationCompat;
 import com.breakinblocks.neosync.compat.thirst.ThirstCompat;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -42,6 +43,7 @@ public class NeoSync {
         }
         CuriosCompat.init();
         MekanismCompat.init();
+        NuclearRadiationCompat.init();
         ThirstCompat.init();
 
         if (dist.isClient()) {

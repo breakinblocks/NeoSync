@@ -1,5 +1,11 @@
 # NeoSync Changelog
 
+## 1.7.10
+
+### Added
+
+- Each shell keeps its own Nuclear Radiation dose and lung contamination. Fresh shells start clean, and syncing no longer carries radiation from one body to another.
+
 ## 1.7.9
 
 ### Added
