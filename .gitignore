@@ -58,13 +58,13 @@ runs/
 *.log
 
 # local-only working dirs (offline maven mirror, test instances, harnesses)
-./.local-m2/
-./clean-run/
-./server-test/
-./e2etest/out/
-./backups/
-./classpath.txt
-./compile-init.gradle
-./launch-*.sh
-./run-datagen.sh
-./sendcmd.ps1
+/.local-m2/
+/clean-run/
+/server-test/
+/e2etest/out/
+/backups/
+/classpath.txt
+/compile-init.gradle
+/launch-*.sh
+/run-datagen.sh
+/sendcmd.ps1
