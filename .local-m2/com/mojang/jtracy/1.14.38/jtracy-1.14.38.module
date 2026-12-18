@@ -1,0 +1,100 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.mojang",
+    "module": "jtracy",
+    "version": "1.14.38",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.1.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "jtracy-1.14.38.jar",
+          "url": "jtracy-1.14.38.jar",
+          "size": 14292,
+          "sha512": "d754cc70d0728893e6a10059d3873f74213bee4c26806e557a049f505b5b24516f34ce358568e97adf09dce91485f6422becf5fe9126d1154dee1f882b8801c4",
+          "sha256": "721bff502a9664d689d781ab7bfed19330606c2e1ef6b8e4d59fba67e7e765da",
+          "sha1": "cc2ad81342001b4281c305a298d7f50332354058",
+          "md5": "63f2d4307ebc4e08001ab021865a3225"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "jtracy-1.14.38.jar",
+          "url": "jtracy-1.14.38.jar",
+          "size": 14292,
+          "sha512": "d754cc70d0728893e6a10059d3873f74213bee4c26806e557a049f505b5b24516f34ce358568e97adf09dce91485f6422becf5fe9126d1154dee1f882b8801c4",
+          "sha256": "721bff502a9664d689d781ab7bfed19330606c2e1ef6b8e4d59fba67e7e765da",
+          "sha1": "cc2ad81342001b4281c305a298d7f50332354058",
+          "md5": "63f2d4307ebc4e08001ab021865a3225"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "jtracy-1.14.38-sources.jar",
+          "url": "jtracy-1.14.38-sources.jar",
+          "size": 9987,
+          "sha512": "9166dacffd7ea88eb5a4acc296d8b0377e614ee5ad0bbdca7acb25aca6f5f905fb5982d1eecd38b466526ac4ee475dd88bdad866bfd372b159e5f91f86dd640b",
+          "sha256": "70c7388ee5d342f6c4a0348cb4cee2a2fc3f1760b900139aa3abe368a9c6824d",
+          "sha1": "11c393daca5067b346587eda433bce3f14ff9bc0",
+          "md5": "48d1e1f3d3837a69983e87681a6313ff"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "jtracy-1.14.38-javadoc.jar",
+          "url": "jtracy-1.14.38-javadoc.jar",
+          "size": 120966,
+          "sha512": "6a2b2a5ca543e0f497dce399cc4127d4ce1287af863bd548055edba3caf108d224d8ba3e74844b643f5fb55b67b72c4fd4c80b79c822c56d4f5f49170a4aed6e",
+          "sha256": "159213fe3eee65dba9d97dae987f3214f10fc64f376ac97f44e2642340a81b4f",
+          "sha1": "2161071f27e5e965200bb5ffd85c8007472eed63",
+          "md5": "e99934a74b81df47953290e166c9ca30"
+        }
+      ]
+    }
+  ]
+}

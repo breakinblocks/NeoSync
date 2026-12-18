@@ -1,0 +1,140 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.diffplug.spotless",
+    "module": "spotless-lib-extra",
+    "version": "4.10.3",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.7.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.diffplug.spotless",
+          "module": "spotless-lib",
+          "version": {
+            "requires": "4.10.3"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "spotless-lib-extra-4.10.3.jar",
+          "url": "spotless-lib-extra-4.10.3.jar",
+          "size": 122091,
+          "sha512": "d370191d49404cf391dba7c6eaed8e992367199e820cc92a9aa6e955db3da30947e25b83427b02e6f9248eeb5c5660abc6db39d32430822cf1e763fe89bae356",
+          "sha256": "c5075d95d99b9e03a77c7b7ab1a592483ea4208a55cfcbd56e0425d28181af97",
+          "sha1": "c89a3e148afd18aeda5d72015289ac024adf167e",
+          "md5": "8fc8f717f01d820c7190677fe351a7a2"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.diffplug.durian",
+          "module": "durian-core",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "com.diffplug.durian",
+          "module": "durian-collect",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "org.eclipse.jgit",
+          "module": "org.eclipse.jgit",
+          "version": {
+            "requires": "7.8.0.202609011348-r"
+          }
+        },
+        {
+          "group": "com.googlecode.concurrent-trees",
+          "module": "concurrent-trees",
+          "version": {
+            "requires": "2.6.1"
+          }
+        },
+        {
+          "group": "dev.equo.ide",
+          "module": "solstice",
+          "version": {
+            "requires": "1.8.2"
+          }
+        },
+        {
+          "group": "org.eclipse.platform",
+          "module": "org.eclipse.osgi",
+          "version": {
+            "requires": "3.24.300"
+          }
+        },
+        {
+          "group": "com.diffplug.spotless",
+          "module": "spotless-lib",
+          "version": {
+            "requires": "4.10.3"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "spotless-lib-extra-4.10.3.jar",
+          "url": "spotless-lib-extra-4.10.3.jar",
+          "size": 122091,
+          "sha512": "d370191d49404cf391dba7c6eaed8e992367199e820cc92a9aa6e955db3da30947e25b83427b02e6f9248eeb5c5660abc6db39d32430822cf1e763fe89bae356",
+          "sha256": "c5075d95d99b9e03a77c7b7ab1a592483ea4208a55cfcbd56e0425d28181af97",
+          "sha1": "c89a3e148afd18aeda5d72015289ac024adf167e",
+          "md5": "8fc8f717f01d820c7190677fe351a7a2"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "spotless-lib-extra-4.10.3-sources.jar",
+          "url": "spotless-lib-extra-4.10.3-sources.jar",
+          "size": 58796,
+          "sha512": "c0a8895cec8279880a3e2de4335b8ca6966b1ced2928846fd74c85f209fba0fedfc6ca946d13ec1b6398ae1148d89abf20588fc3b29c29d4a3831f3e692dbbf1",
+          "sha256": "7c42a1e7e7402816b8fed347c3a556e0101c47eb1b12262710eb33f97387cd40",
+          "sha1": "1249c5a079542072477d2f3577417e82ec5fa350",
+          "md5": "a2827fa53b55e82bcc99277754240b6d"
+        }
+      ]
+    }
+  ]
+}

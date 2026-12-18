@@ -21,6 +21,9 @@ java {
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
 repositories {
+    // Offline mirror laid out from the local Gradle cache (see .local-m2);
+    // maven.neoforged.net is unreachable from this network.
+    maven { url = uri("${rootDir}/.local-m2") }
     mavenLocal()
     maven {
         name = 'NeoForged'

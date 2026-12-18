@@ -1,0 +1,80 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.diffplug.spotless",
+    "module": "spotless-lib",
+    "version": "4.10.3",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.7.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "spotless-lib-4.10.3.jar",
+          "url": "spotless-lib-4.10.3.jar",
+          "size": 674209,
+          "sha512": "f13e2d121953bef83bcb320dac31543dab52984c3679365c9a27f026f47fc9e49647d45c7581643e4962896dbfbf468982d4cb436751ec2c1e5310f62f3d958e",
+          "sha256": "808ed2d6430f0df72233f13494a029144427a0c0c366b4834078ee7066cd31c9",
+          "sha1": "d85b09ee0a6a3ea959c535e2be4a3c05c0c2205f",
+          "md5": "f8bb6a94f7da8a49238af6314d7fe373"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "spotless-lib-4.10.3.jar",
+          "url": "spotless-lib-4.10.3.jar",
+          "size": 674209,
+          "sha512": "f13e2d121953bef83bcb320dac31543dab52984c3679365c9a27f026f47fc9e49647d45c7581643e4962896dbfbf468982d4cb436751ec2c1e5310f62f3d958e",
+          "sha256": "808ed2d6430f0df72233f13494a029144427a0c0c366b4834078ee7066cd31c9",
+          "sha1": "d85b09ee0a6a3ea959c535e2be4a3c05c0c2205f",
+          "md5": "f8bb6a94f7da8a49238af6314d7fe373"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "spotless-lib-4.10.3-sources.jar",
+          "url": "spotless-lib-4.10.3-sources.jar",
+          "size": 297811,
+          "sha512": "56d5fcf64e4cf5366a8f03c9b0be283111252c54d1c448457ec4a33c5b1db37ded97c3aa4bd62d61d0318ac97e581556a9045e4b5bea6b0c7405baec18bc482c",
+          "sha256": "c6a51af834299b14d38d2a222327d2ac3577d3336dcd8fb9b6d399828539d979",
+          "sha1": "c1115d95ee3a1267ebf406b05f302fd0f885eefd",
+          "md5": "26c0c8d32827be316560f3652584ce80"
+        }
+      ]
+    }
+  ]
+}

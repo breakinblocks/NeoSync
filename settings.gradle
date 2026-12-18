@@ -1,8 +1,12 @@
 pluginManagement {
     repositories {
+        // Reachable mirrors first: maven.neoforged.net times out on this
+        // network, so try the plugin portal before it.
+        maven { url = uri("${rootDir}/.local-m2") }
+        gradlePluginPortal()
+        maven { url = 'https://maven.aliyun.com/repository/gradle-plugin' }
         mavenCentral()
         maven { url = 'https://maven.neoforged.net/releases' }
-        gradlePluginPortal()
     }
 }
 

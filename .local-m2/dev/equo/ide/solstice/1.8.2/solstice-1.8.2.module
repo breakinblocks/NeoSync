@@ -1,0 +1,172 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "dev.equo.ide",
+    "module": "solstice",
+    "version": "1.8.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.12"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.slf4j",
+          "module": "slf4j-api",
+          "version": {
+            "requires": "1.7.36"
+          }
+        },
+        {
+          "group": "com.diffplug.durian",
+          "module": "durian-swt.os",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.eclipse.platform",
+          "module": "org.eclipse.osgi",
+          "version": {
+            "requires": "3.18.300"
+          },
+          "excludes": [
+            {
+              "group": "*",
+              "module": "*"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "solstice-1.8.2.jar",
+          "url": "solstice-1.8.2.jar",
+          "size": 415754,
+          "sha512": "f19884eea343db1f111673fdd5e50ff03fa37f654f9150f5f2dbcf765903d768d230bc546daee651e7adbb805685ef0b45862a66fd93aadede64f6ea87d435cc",
+          "sha256": "9ec957c096600520dc99f37a104a7f4c990d40c2dd375ee960eb7c6cd50c12f3",
+          "sha1": "0536bfdbcd63604db2cccf3babd85e80964c47f5",
+          "md5": "449951810f41915169a22a6224d33b71"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.tukaani",
+          "module": "xz",
+          "version": {
+            "requires": "1.9"
+          }
+        },
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.12.0"
+          }
+        },
+        {
+          "group": "org.slf4j",
+          "module": "slf4j-api",
+          "version": {
+            "requires": "1.7.36"
+          }
+        },
+        {
+          "group": "com.diffplug.durian",
+          "module": "durian-swt.os",
+          "version": {
+            "requires": "4.3.0"
+          }
+        },
+        {
+          "group": "org.eclipse.platform",
+          "module": "org.eclipse.osgi",
+          "version": {
+            "requires": "3.18.300"
+          },
+          "excludes": [
+            {
+              "group": "*",
+              "module": "*"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "solstice-1.8.2.jar",
+          "url": "solstice-1.8.2.jar",
+          "size": 415754,
+          "sha512": "f19884eea343db1f111673fdd5e50ff03fa37f654f9150f5f2dbcf765903d768d230bc546daee651e7adbb805685ef0b45862a66fd93aadede64f6ea87d435cc",
+          "sha256": "9ec957c096600520dc99f37a104a7f4c990d40c2dd375ee960eb7c6cd50c12f3",
+          "sha1": "0536bfdbcd63604db2cccf3babd85e80964c47f5",
+          "md5": "449951810f41915169a22a6224d33b71"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "solstice-1.8.2-javadoc.jar",
+          "url": "solstice-1.8.2-javadoc.jar",
+          "size": 317986,
+          "sha512": "2ad0c09628fd565e8c47e30ab8042add641f26dc4100f4c16a20e29c2aca180e43c24b2e6b0ffe14268e619fa52a484550035ebedab0c1d450e1163626860697",
+          "sha256": "eb8fed6caa5604c6388365843ab0610eb81e768e0ef80900ef7c8f82d9b0d839",
+          "sha1": "7188213b01d5b3455f4277b7627fa03b9022cd25",
+          "md5": "dab2877fd29b8cb609e4b1a00ebc659b"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "solstice-1.8.2-sources.jar",
+          "url": "solstice-1.8.2-sources.jar",
+          "size": 227755,
+          "sha512": "e111446066ebe9cd899bc0d41b0d0b4d17046b8abc53eeb4ec4d3b408de13c35dd842fe586af70f37682d9558afb6eb832c387bf5e28d0b7f32f3c9f528d2de2",
+          "sha256": "e8b4e431095a4a62c3c161c25ce24ed0c991ab3939108c72a0cb8b29aa2ec1f8",
+          "sha1": "8b9567ad554e220d4a84d0286dd53fa9b41a8110",
+          "md5": "d3e03b552c8868c75499bdf8b698332d"
+        }
+      ]
+    }
+  ]
+}
