@@ -38,6 +38,21 @@ public class PersistentCameraEntity extends LocalPlayer {
                 false,
                 ChatAbilities.NO_RESTRICTIONS,
                 new net.minecraft.client.player.ItemActivation());
+        // 26.3: Entity.getId() throws when id == 0. This camera proxy is a
+        // client-only LocalPlayer that never receives a server id. Iris calls
+        // getCameraEntity().getId() on every avatar submit, so it needs a
+        // stable non-zero id. Prefer the real player's id so Iris still
+        // recognizes the current player for material mapping; fall back to a
+        // stable hash when the source player has not been assigned one yet.
+        int sourceId;
+        try {
+            sourceId = player.getId();
+        } catch (IllegalStateException ignored) {
+            sourceId = 0;
+        }
+        this.setId(sourceId != 0
+                ? sourceId
+                : (java.util.Objects.hashCode(player.getUUID()) | Integer.MIN_VALUE));
         this.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
         this.setYRot(player.getYRot());
         this.setXRot(player.getXRot());
