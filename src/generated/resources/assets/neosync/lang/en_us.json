@@ -42,6 +42,8 @@
   "event.neosync.construction.fail.occupied": "This shell container is already occupied",
   "event.neosync.request.fail.invalid.location.current": "The sync process cannot be started at the current location",
   "event.neosync.request.fail.invalid.location.target": "The selected shell cannot be found",
+  "event.neosync.request.preparing": "Preparing shell destination...",
+  "event.neosync.request.timeout": "The destination took too long to load. Try syncing again.",
   "event.neosync.request.fail.invalid.shell": "The selected shell is not owned by the current player",
   "gui.neosync.default.cross_button.title": "Close",
   "gui.neosync.page_display.pagination": "%s / %s",

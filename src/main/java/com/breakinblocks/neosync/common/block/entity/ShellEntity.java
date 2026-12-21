@@ -35,6 +35,8 @@ public class ShellEntity extends RemotePlayer {
         // client-only render proxies that never enter a world, so assign a
         // stable non-zero id up front.
         this.setId(java.util.Objects.hashCode(state.getUuid()) | Integer.MIN_VALUE);
+        // Skin lookups use the owner profile, while equipment belongs to this body.
+        this.setUUID(state.getUuid());
         this.isActive = false;
         this.pitchProgress = 0;
         this.state = state;

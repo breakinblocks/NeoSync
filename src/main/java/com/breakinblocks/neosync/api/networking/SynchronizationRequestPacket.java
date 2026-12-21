@@ -4,6 +4,7 @@ import com.breakinblocks.neosync.NeoSync;
 import com.breakinblocks.neosync.api.event.PlayerSyncEvents;
 import com.breakinblocks.neosync.api.shell.ServerShell;
 import com.breakinblocks.neosync.api.shell.ShellState;
+import com.breakinblocks.neosync.common.entity.ShellDestinationPreparation;
 import com.breakinblocks.neosync.common.utils.BlockPosUtil;
 import com.breakinblocks.neosync.common.utils.WorldUtil;
 import com.mojang.datafixers.util.Either;
@@ -53,51 +54,56 @@ public record SynchronizationRequestPacket(Optional<UUID> shellUuid) implements 
             }
             ShellState state = payload.shellUuid.map(shell::getShellStateByUuid).orElse(null);
 
-            BlockPos currentPos = player.blockPosition();
-            Level currentWorld = player.level();
-            Identifier currentWorldId = WorldUtil.getId(currentWorld);
-            Direction currentFacing = BlockPosUtil.getHorizontalFacing(currentPos, currentWorld)
-                    .orElse(player.getDirection().getOpposite());
-
-            Either<ShellState, PlayerSyncEvents.SyncFailureReason> result = shell.sync(state);
-            if (shell.getPendingSyncTarget() != null) {
-                return;
-            }
-
-            result.ifLeft(storedState -> {
-                        if (state == null) {
-                            return;
-                        }
-                        Identifier targetWorldId = state.getWorld();
-                        BlockPos targetPos = state.getPos();
-                        Direction targetFacing = player.getDirection().getOpposite();
-                        PacketDistributor.sendToPlayer(
-                                player,
-                                new SynchronizationResponsePacket(
-                                        currentWorldId,
-                                        currentPos,
-                                        currentFacing,
-                                        targetWorldId,
-                                        targetPos,
-                                        targetFacing,
-                                        Optional.ofNullable(storedState)));
-                    })
-                    .ifRight(failureReason -> {
-                        Component failureText = failureReason.toText();
-                        if (failureText != null) {
-                            player.sendSystemMessage(failureText);
-                        }
-                        PacketDistributor.sendToPlayer(
-                                player,
-                                new SynchronizationResponsePacket(
-                                        currentWorldId,
-                                        currentPos,
-                                        currentFacing,
-                                        currentWorldId,
-                                        currentPos,
-                                        currentFacing,
-                                        Optional.empty()));
-                    });
+            ShellDestinationPreparation.whenReady(
+                    player,
+                    state,
+                    () -> finish(player, shell, state),
+                    failure -> sendFailure(player, failure));
         });
+    }
+
+    private static void finish(ServerPlayer player, ServerShell shell, ShellState state) {
+        BlockPos currentPos = player.blockPosition();
+        Level currentWorld = player.level();
+        Identifier currentWorldId = WorldUtil.getId(currentWorld);
+        Direction currentFacing = BlockPosUtil.getHorizontalFacing(currentPos, currentWorld)
+                .orElse(player.getDirection().getOpposite());
+
+        Either<ShellState, PlayerSyncEvents.SyncFailureReason> result = shell.sync(state);
+        if (shell.getPendingSyncTarget() != null) {
+            return;
+        }
+
+        result.ifLeft(storedState -> {
+                    if (state == null) {
+                        return;
+                    }
+                    Identifier targetWorldId = state.getWorld();
+                    BlockPos targetPos = state.getPos();
+                    Direction targetFacing = player.getDirection().getOpposite();
+                    PacketDistributor.sendToPlayer(
+                            player,
+                            new SynchronizationResponsePacket(
+                                    currentWorldId,
+                                    currentPos,
+                                    currentFacing,
+                                    targetWorldId,
+                                    targetPos,
+                                    targetFacing,
+                                    Optional.ofNullable(storedState)));
+                })
+                .ifRight(reason -> sendFailure(player, reason));
+    }
+
+    public static void sendFailure(ServerPlayer player, PlayerSyncEvents.SyncFailureReason reason) {
+        Component text = reason.toText();
+        if (text != null) {
+            player.sendSystemMessage(text);
+        }
+        Identifier world = WorldUtil.getId(player.level());
+        BlockPos pos = player.blockPosition();
+        Direction facing = BlockPosUtil.getHorizontalFacing(pos, player.level())
+                .orElse(player.getDirection().getOpposite());
+        new SynchronizationResponsePacket(world, pos, facing, world, pos, facing, Optional.empty()).send(player);
     }
 }

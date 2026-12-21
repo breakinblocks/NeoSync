@@ -5,6 +5,7 @@ import com.breakinblocks.neosync.common.block.entity.SyncBlockEntities;
 import com.breakinblocks.neosync.common.command.SyncCommands;
 import com.breakinblocks.neosync.common.config.SyncClientConfig;
 import com.breakinblocks.neosync.common.config.SyncConfig;
+import com.breakinblocks.neosync.common.entity.ShellDestinationPreparation;
 import com.breakinblocks.neosync.common.item.SyncCreativeTabs;
 import com.breakinblocks.neosync.common.item.SyncItems;
 import com.breakinblocks.neosync.compat.curios.CuriosCompat;
@@ -29,6 +30,7 @@ public class NeoSync {
         SyncBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         SyncCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         SyncBlocks.BLOCKS.register(modEventBus);
+        ShellDestinationPreparation.TICKET_TYPES.register(modEventBus);
         SyncItems.ITEMS.register(modEventBus);
 
         SyncCommands.init();

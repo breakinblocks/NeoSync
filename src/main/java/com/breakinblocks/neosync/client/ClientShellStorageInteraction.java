@@ -16,13 +16,25 @@ public final class ClientShellStorageInteraction {
 
     public static void onEntityCollision(ShellStorageBlockEntity blockEntity, Entity entity, BlockState state) {
         Minecraft client = Minecraft.getInstance();
-        if (!(entity instanceof Player player)) {
+        if (!(entity instanceof Player player) || player != client.player) {
             return;
         }
 
+        if (player.isShiftKeyDown()) {
+            blockEntity.setEntityState(EntityState.NONE);
+            return;
+        }
+        if (blockEntity.getEntityState() == EntityState.NONE || blockEntity.getEntityState() == EntityState.ENTERING) {
+            var pos = blockEntity.getBlockPos();
+            if (Math.abs(player.getX() - (pos.getX() + 0.5)) > 0.35
+                    || Math.abs(player.getZ() - (pos.getZ() + 0.5)) > 0.35) {
+                blockEntity.setEntityState(EntityState.NONE);
+                return;
+            }
+        }
         if (blockEntity.getEntityState() == EntityState.NONE) {
             boolean isInside = BlockPosUtil.isEntityInside(entity, blockEntity.getBlockPos());
-            PlayerSyncEvents.ShellSelectionFailureReason failureReason = !isInside && client.player == entity
+            PlayerSyncEvents.ShellSelectionFailureReason failureReason = !isInside
                     ? PlayerSyncEvents.ALLOW_SHELL_SELECTION.invoker().allowShellSelection(player, blockEntity)
                     : null;
             blockEntity.setEntityState(isInside || failureReason != null ? EntityState.CHILLING : EntityState.ENTERING);
@@ -38,7 +50,6 @@ public final class ClientShellStorageInteraction {
         }
 
         if (blockEntity.getEntityState() == EntityState.ENTERING
-                && client.player == entity
                 && client.gui.screen() == null
                 && BlockPosUtil.isEntityInside(entity, blockEntity.getBlockPos())) {
             client.gui.setScreen(new ShellSelectorGUI(

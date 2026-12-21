@@ -13,6 +13,8 @@
   "event.neosync.request.fail.invalid.shell": "所选壳体不属于当前玩家",
   "event.neosync.request.fail.invalid.location.current": "无法在当前位置启动同步流程",
   "event.neosync.request.fail.invalid.location.target": "找不到所选壳体",
+  "event.neosync.request.preparing": "正在加载目标壳体所在的区域……",
+  "event.neosync.request.timeout": "目标区域加载超时，请重新同步。",
   "event.neosync.construction.fail.health": "你的生命值不足，无法执行此操作",
   "event.neosync.construction.fail.occupied": "此壳体容器已被占用",
   "event.neosync.any.fail.undead": "亡灵玩家无法执行此操作",

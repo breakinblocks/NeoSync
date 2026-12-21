@@ -7,6 +7,7 @@ import com.breakinblocks.neosync.api.event.PlayerSyncEvents;
 import com.breakinblocks.neosync.api.networking.PlayerIsAlivePacket;
 import com.breakinblocks.neosync.api.networking.ShellStateUpdatePacket;
 import com.breakinblocks.neosync.api.networking.ShellUpdatePacket;
+import com.breakinblocks.neosync.api.networking.SynchronizationRequestPacket;
 import com.breakinblocks.neosync.api.networking.SynchronizationResponsePacket;
 import com.breakinblocks.neosync.api.shell.ServerShell;
 import com.breakinblocks.neosync.api.shell.Shell;
@@ -17,6 +18,7 @@ import com.breakinblocks.neosync.api.shell.ShellStateManager;
 import com.breakinblocks.neosync.api.shell.ShellStateUpdateType;
 import com.breakinblocks.neosync.common.config.SyncConfig;
 import com.breakinblocks.neosync.common.entity.KillableEntity;
+import com.breakinblocks.neosync.common.entity.ShellDestinationPreparation;
 import com.breakinblocks.neosync.common.entity.damage.SyncDamageTypeTags;
 import com.breakinblocks.neosync.common.utils.BlockPosUtil;
 import com.breakinblocks.neosync.common.utils.WorldUtil;
@@ -28,6 +30,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -54,6 +57,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -62,9 +66,11 @@ import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.EventHooks;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -224,7 +230,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
             }
         }
 
-        if (!this.moveInto(state, targetShellContainer)) {
+        if (!this.moveInto(state, targetShellContainer, isDead)) {
             if (currentShellContainer != null) {
                 if (storedState != null && currentShellContainer.isRemotelyAccessible()) {
                     this.remove(storedState);
@@ -251,14 +257,20 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
 
         BlockPos targetPos = state.getPos();
         LevelChunk targetChunk = targetWorld.getChunk(targetPos.getX() >> 4, targetPos.getZ() >> 4);
-        return targetChunk == null ? null : ShellStateContainer.find(targetWorld, targetPos);
+        ShellStateContainer container = targetChunk == null ? null : ShellStateContainer.find(targetWorld, targetPos);
+        ShellState stored = container == null ? null : container.getShellState();
+        return this.canBeApplied(stored)
+                        && state.getUuid().equals(stored.getUuid())
+                        && stored.getProgress() >= ShellState.PROGRESS_DONE
+                ? container
+                : null;
     }
 
     @Unique
-    private boolean moveInto(ShellState state, ShellStateContainer targetShellContainer) {
+    private boolean moveInto(ShellState state, ShellStateContainer targetShellContainer, boolean afterDeath) {
         ServerPlayer player = (ServerPlayer) (Object) this;
         if (targetShellContainer == null) {
-            if (!this.tryApply(ShellState.anchor(player, state.getWorld(), state.getPos()))) {
+            if (!this.tryApply(ShellState.anchor(player, state.getWorld(), state.getPos()), afterDeath)) {
                 return false;
             }
             if (state.isTemporary()) {
@@ -266,7 +278,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
             }
             return true;
         }
-        if (!this.tryApply(state)) {
+        if (!this.tryApply(state, afterDeath)) {
             return false;
         }
         targetShellContainer.setShellState(null);
@@ -303,7 +315,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
             state = targetShellContainer.getShellState();
         }
 
-        if (!this.moveInto(state, targetShellContainer)) {
+        if (!this.moveInto(state, targetShellContainer, true)) {
             this.failPendingSync(previousWorldId, previousPos, previousFacing);
             return;
         }
@@ -333,11 +345,11 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
 
     @Override
     public void apply(ShellState state) {
-        this.tryApply(state);
+        this.tryApply(state, false);
     }
 
     @Unique
-    private boolean tryApply(ShellState state) {
+    private boolean tryApply(ShellState state, boolean afterDeath) {
         Objects.requireNonNull(state);
 
         ServerPlayer serverPlayer = (ServerPlayer) (Object) this;
@@ -352,6 +364,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
             return false;
         }
 
+        boolean revivingInPlace = afterDeath && serverPlayer.isDeadOrDying();
         this.stopRiding();
         this.removeEntitiesOnShoulder();
         this.clearFire();
@@ -377,7 +390,24 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
 
         Inventory inventory = serverPlayer.getInventory();
         int selectedSlot = inventory.getSelectedSlot();
+        Map<Integer, ItemStack> retained = new LinkedHashMap<>();
+        if (afterDeath) {
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                if (!inventory.getItem(slot).isEmpty()) {
+                    retained.put(slot, inventory.removeItemNoUpdate(slot));
+                }
+            }
+        }
         state.getInventory().copyTo(inventory);
+        // Restore original slots first so overflow cannot occupy another retained item's slot.
+        retained.entrySet().removeIf(entry -> {
+            if (!inventory.getItem(entry.getKey()).isEmpty()) {
+                return false;
+            }
+            inventory.setItem(entry.getKey(), entry.getValue());
+            return true;
+        });
+        retained.values().forEach(stack -> inventory.placeItemBackInInventory(stack, Prediction.SERVER_ONLY));
         inventory.setSelectedSlot(selectedSlot);
 
         ShellStateComponent playerComponent = ShellStateComponent.of(serverPlayer);
@@ -399,6 +429,10 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
         this.lastSentHealth = -1;
         this.lastSentFood = -1;
         this.shellDirty = true;
+        if (revivingInPlace) {
+            // Vanilla fires this after a respawn with a replacement player. Shells can revive the same entity.
+            EventHooks.firePlayerRespawnEvent(serverPlayer, false);
+        }
         return true;
     }
 
@@ -464,7 +498,11 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
         ServerPlayer player = (ServerPlayer) (Object) this;
 
         if (this.pendingSyncTarget != null && !player.isRemoved()) {
-            this.completePendingSync();
+            ShellDestinationPreparation.whenReady(
+                    player, this.getShellStateByUuid(this.pendingSyncTarget), this::completePendingSync, failure -> {
+                        this.pendingSyncTarget = null;
+                        SynchronizationRequestPacket.sendFailure(player, failure);
+                    });
         }
 
         if (this.shellDirty) {
@@ -575,7 +613,7 @@ abstract class ServerPlayerEntityMixin extends Player implements ServerShell, Ki
     public boolean updateKillableEntityPostDeath() {
         ServerPlayer player = (ServerPlayer) (Object) this;
         player.deathTime = Mth.clamp(++player.deathTime, 0, 20);
-        if (this.pendingSyncTarget != null) {
+        if (this.pendingSyncTarget != null || ShellDestinationPreparation.isWaiting(player)) {
             return true;
         }
 

@@ -1,5 +1,17 @@
 # NeoSync Changelog
 
+## 1.7.9
+
+### Added
+
+- Syncing into an anchor or shell on unexplored terrain now waits for the surrounding 5 by 5 chunks to load while the server continues ticking. A message appears while the destination is being prepared. (#23)
+
+### Fixed
+
+- Shell previews show the shell's equipped armor when Cosmetic Armor Reworked is installed. (#19)
+- Brushing against the side of Shell Storage no longer pulls you in. Sneak to regain control if the storage has already started pulling you. (#20)
+- Items retained on death return to your inventory when you revive in a shell. (#21)
+
 ## 1.7.8
 
 ### Fixed

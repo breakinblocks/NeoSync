@@ -2,14 +2,18 @@ package com.breakinblocks.neosync.client.gui.hud;
 
 import com.breakinblocks.neosync.NeoSync;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
 @EventBusSubscriber(modid = NeoSync.MOD_ID, value = Dist.CLIENT)
 public final class HudController {
     private static Boolean wasHudHidden;
+    private static long showPreparationAt;
 
     private HudController() {}
 
@@ -21,7 +25,29 @@ public final class HudController {
         setHudHidden(true);
     }
 
+    public static void waitForDestination() {
+        showPreparationAt = Util.getMillis() + 500;
+    }
+
+    public static void destinationReady() {
+        showPreparationAt = 0;
+    }
+
+    @SubscribeEvent
+    public static void renderPreparation(RenderGuiEvent.Post event) {
+        if (showPreparationAt != 0 && Util.getMillis() >= showPreparationAt) {
+            var graphics = event.getGuiGraphics();
+            graphics.centeredText(
+                    Minecraft.getInstance().font,
+                    Component.translatable("event.neosync.request.preparing"),
+                    graphics.guiWidth() / 2,
+                    graphics.guiHeight() - 45,
+                    0xFFFFFFFF);
+        }
+    }
+
     public static void restore() {
+        destinationReady();
         if (wasHudHidden == null) {
             return;
         }
