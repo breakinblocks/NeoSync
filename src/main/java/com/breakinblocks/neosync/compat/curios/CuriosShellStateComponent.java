@@ -72,11 +72,11 @@ public abstract class CuriosShellStateComponent extends ShellStateComponent {
         return items;
     }
 
-    private static List<CompoundTag> slotTypes(ListTag curios) {
+    static List<CompoundTag> slotTypes(ListTag curios) {
         return curios.compoundStream().toList();
     }
 
-    private static List<ItemStack> readSlots(CompoundTag slotType, String key) {
+    static List<ItemStack> readSlots(CompoundTag slotType, String key) {
         CompoundTag nbt = slotType.getCompound(key).orElse(null);
         if (nbt == null || nbt.isEmpty()) {
             return List.of();
