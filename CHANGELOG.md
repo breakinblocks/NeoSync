@@ -1,5 +1,11 @@
 # NeoSync Changelog
 
+## 1.7.11
+
+### Fixed
+
+- Syncing between shells no longer creates extra copies of equipped or cosmetic Curios.
+
 ## 1.7.9
 
 ### Added
