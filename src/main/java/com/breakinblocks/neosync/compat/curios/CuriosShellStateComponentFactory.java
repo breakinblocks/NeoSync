@@ -70,7 +70,7 @@ public class CuriosShellStateComponentFactory implements ShellStateComponentFact
             CuriosApi.getCuriosInventory(this.player).ifPresent(handler -> {
                 handler.saveInventory(true);
                 handler.loadInventory(curios);
-                this.recoverUnrestored(handler, readItems(curios));
+                this.recoverUnrestored(handler, curios);
             });
         }
 
@@ -93,29 +93,28 @@ public class CuriosShellStateComponentFactory implements ShellStateComponentFact
             return renders;
         }
 
-        private void recoverUnrestored(ICuriosItemHandler handler, List<ItemStack> missing) {
-            for (ICurioStacksHandler stacksHandler : handler.getCurios().values()) {
-                forget(missing, stacksHandler.getStacks());
-                forget(missing, stacksHandler.getCosmeticStacks());
-            }
-
-            for (ItemStack stack : missing) {
-                this.player.getInventory().placeItemBackInInventory(stack);
+        private void recoverUnrestored(ICuriosItemHandler handler, ListTag curios) {
+            for (int i = 0; i < curios.size(); i++) {
+                CompoundTag slotType = curios.getCompound(i);
+                String identifier = slotType.getString(IDENTIFIER);
+                ICurioStacksHandler slots = handler.getStacksHandler(identifier).orElse(null);
+                this.recoverStacks(readSlots(slotType.getCompound(STACKS)), slots == null ? null : slots.getStacks());
+                this.recoverStacks(
+                        readSlots(slotType.getCompound(COSMETICS)), slots == null ? null : slots.getCosmeticStacks());
             }
         }
 
-        private static void forget(List<ItemStack> missing, IDynamicStackHandler stacks) {
-            for (int i = 0; i < stacks.getSlots(); i++) {
-                ItemStack stack = stacks.getStackInSlot(i);
+        private void recoverStacks(List<ItemStack> saved, @Nullable IDynamicStackHandler slots) {
+            for (int i = 0; i < saved.size(); i++) {
+                ItemStack stack = saved.get(i);
                 if (stack.isEmpty()) {
                     continue;
                 }
 
-                for (int j = 0; j < missing.size(); j++) {
-                    if (ItemStack.matches(stack, missing.get(j))) {
-                        missing.remove(j);
-                        break;
-                    }
+                // Curios loads by index. Independently decoded components can compare unequal after a successful load.
+                ItemStack restored = slots != null && i < slots.getSlots() ? slots.getStackInSlot(i) : ItemStack.EMPTY;
+                if (!ItemStack.isSameItem(stack, restored) || stack.getCount() != restored.getCount()) {
+                    this.player.getInventory().placeItemBackInInventory(stack);
                 }
             }
         }

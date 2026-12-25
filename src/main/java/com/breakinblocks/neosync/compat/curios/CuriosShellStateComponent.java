@@ -98,7 +98,7 @@ public abstract class CuriosShellStateComponent extends ShellStateComponent {
         return worn;
     }
 
-    private static List<ItemStack> readSlots(CompoundTag nbt) {
+    static List<ItemStack> readSlots(CompoundTag nbt) {
         if (nbt.isEmpty()) {
             return List.of();
         }
