@@ -13,6 +13,7 @@ import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
+import net.neoforged.neoforge.transfer.StacksResourceHandler;
 
 public abstract class CuriosShellStateComponent extends ShellStateComponent {
     public static final String IDENTIFIER = "Identifier";
@@ -72,17 +73,23 @@ public abstract class CuriosShellStateComponent extends ShellStateComponent {
         return items;
     }
 
-    private static List<CompoundTag> slotTypes(ListTag curios) {
+    static List<CompoundTag> slotTypes(ListTag curios) {
         return curios.compoundStream().toList();
     }
 
-    private static List<ItemStack> readSlots(CompoundTag slotType, String key) {
+    static List<ItemStack> readSlots(CompoundTag slotType, String key) {
         CompoundTag nbt = slotType.getCompound(key).orElse(null);
         if (nbt == null || nbt.isEmpty()) {
             return List.of();
         }
 
         ValueInput in = TagValueInput.create(ProblemReporter.DISCARDING, SyncRegistries.provider(), nbt);
+        if (nbt.contains(StacksResourceHandler.VALUE_IO_KEY)) {
+            return in.read(StacksResourceHandler.VALUE_IO_KEY, ItemStack.OPTIONAL_CODEC.listOf())
+                    .orElseGet(List::of);
+        }
+
+        // Older shells store only occupied slots, with explicit indices.
         int size = in.getIntOr("Size", 0);
         List<ItemStack> stacks = new ArrayList<>(Collections.nCopies(size, ItemStack.EMPTY));
         in.listOrEmpty("Items", ItemStackWithSlot.CODEC).forEach(entry -> {
